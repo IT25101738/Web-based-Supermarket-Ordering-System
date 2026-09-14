@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; }
+        .dashboard-container { max-width: 1200px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-container { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; flex: 1; min-width: 200px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .card h3 { margin-top: 0; font-size: 14px; color: #555; }
+        .card .value { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
+        .table-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div class="header">
+        <h2>Management & Analytics Dashboard</h2>
+        <a href="/index.html">Logout</a>
+    </div>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>Daily Revenue</h3>
+            <div class="value" id="dailyRevenue">$0.00</div>
+        </div>
+        <div class="card">
+            <h3>Weekly Revenue</h3>
+            <div class="value" id="weeklyRevenue">$0.00</div>
+        </div>
+        <div class="card">
+            <h3>Monthly Revenue</h3>
+            <div class="value" id="monthlyRevenue">$0.00</div>
+        </div>
+        <div class="card">
+            <h3>Total Stock Value</h3>
+            <div class="value" id="totalStockValue">$0.00</div>
+        </div>
+    </div>
+
+    <div class="card-container">
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <div class="value" id="pendingOrders">0</div>
+        </div>
+        <div class="card">
+            <h3>Completed Orders</h3>
+            <div class="value" id="completedOrders">0</div>
+        </div>
+        <div class="card">
+            <h3>Low Stock Items</h3>
+            <div class="value" id="lowStockCount">0</div>
+        </div>
+        <div class="card">
+            <h3>Avg Customer Rating</h3>
+            <div class="value" id="averageRating">0.0</div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <h3>Top Selling Products</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Quantity Sold</th>
+                </tr>
+            </thead>
+            <tbody id="topSellingTableBody">
+                <tr><td colspan="2">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function loadDashboardMetrics() {
+        try {
+            const response = await fetch('/management/api/metrics');
+            const data = await response.json();
+
+            document.getElementById('dailyRevenue').textContent = '$' + data.dailyRevenue.toFixed(2);
+            document.getElementById('weeklyRevenue').textContent = '$' + data.weeklyRevenue.toFixed(2);
+            document.getElementById('monthlyRevenue').textContent = '$' + data.monthlyRevenue.toFixed(2);
+            document.getElementById('totalStockValue').textContent = '$' + data.totalStockValue.toFixed(2);
+
+            document.getElementById('pendingOrders').textContent = data.pendingOrders;
+            document.getElementById('completedOrders').textContent = data.completedOrders;
+            document.getElementById('lowStockCount').textContent = data.lowStockCount;
+            document.getElementById('averageRating').textContent = data.averageRating.toFixed(1) + ' / 5.0';
+
+            const tbody = document.getElementById('topSellingTableBody');
+            tbody.innerHTML = '';
+            
+            if (data.topSellingProducts && data.topSellingProducts.length > 0) {
+                let html = '';
+                for (let i = 0; i < data.topSellingProducts.length; i++) {
+                    const row = data.topSellingProducts[i];
+                    html += `<tr><td>${row[0]}</td><td>${row[1]}</td></tr>`;
+                }
+                tbody.innerHTML = html;
+            } else {
+                tbody.innerHTML = '<tr><td colspan="2">No sales data available.</td></tr>';
+            }
+        } catch (error) {
+            console.error('Error loading metrics:', error);
+            document.getElementById('topSellingTableBody').innerHTML = '<tr><td colspan="2">Error loading data.</td></tr>';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboardMetrics);
+</script>
+</body>
+</html>
