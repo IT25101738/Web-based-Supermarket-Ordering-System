@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart | Inventory Supervisor</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --primary-darker: #16213e;
+            --accent-blue: #4361ee;
+            --success-green: #2ec4b6;
+            --warning-amber: #ff9f1c;
+            --danger-red: #e71d36;
+            --bg-light: #f0f2f5;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* Layout */
+        .wrapper {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            padding: 2rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            text-decoration: none;
+        }
+
+        .sidebar-brand i {
+            color: var(--accent-blue);
+            font-size: 1.8rem;
+        }
+
+        .sidebar-nav {
+            padding: 1.5rem 1rem;
+            flex-grow: 1;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.7);
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            color: white;
+            background: var(--accent-blue);
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 2rem 2.5rem;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            border-radius: 16px;
+            border: none;
+            color: white;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .stat-card .card-body {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .stat-card i.bg-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -20px;
+            font-size: 6rem;
+            opacity: 0.2;
+            z-index: 1;
+            transform: rotate(-15deg);
+        }
+
+        .bg-gradient-blue { background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%); }
+        .bg-gradient-orange { background: linear-gradient(135deg, #ff9f1c 0%, #f77f00 100%); }
+        .bg-gradient-green { background: linear-gradient(135deg, #2ec4b6 0%, #0ead69 100%); }
+        .bg-gradient-purple { background: linear-gradient(135deg, #7209b7 0%, #480ca8 100%); }
+
+        /* Cards & Tables */
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            margin-bottom: 2rem;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #edf2f9;
+            padding: 1.25rem 1.5rem;
+            border-radius: 16px 16px 0 0 !important;
+        }
+
+        .card-title {
+            margin: 0;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .table-responsive {
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-main);
+        }
+
+        .table th {
+            border-top: none;
+            border-bottom: 2px solid #edf2f9;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            padding: 1rem 0.75rem;
+        }
+
+        .table td {
+            vertical-align: middle;
+            padding: 1rem 0.75rem;
+            border-bottom: 1px solid #edf2f9;
+        }
+
+        .table tbody tr {
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.005);
+        }
+
+        /* Buttons & Badges */
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn i {
+            margin-right: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        .btn-primary:hover {
+            background-color: #3651d4;
+            border-color: #3651d4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+        }
+
+        .badge {
+            padding: 0.5em 0.8em;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .bg-success { background-color: var(--success-green) !important; }
+        .bg-danger { background-color: var(--danger-red) !important; }
+        .bg-warning { background-color: var(--warning-amber) !important; color: #000 !important; }
+        
+        /* Low stock row specific styling */
+        .low-stock-row {
+            background-color: rgba(231, 29, 54, 0.05);
+        }
+
+        /* Modals */
+        .modal-content {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-darker) 100%);
+            color: white;
+            border-bottom: none;
+            padding: 1.5rem;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+
+        .modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #edf2f9;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 1px solid #dce1e7;
+            padding: 0.6rem 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.15);
+        }
+
+        /* Alerts & Toasts */
+        .alert-banner {
+            border-radius: 12px;
+            border: none;
+            border-left: 4px solid var(--danger-red);
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(231, 29, 54, 0.15);
+            animation: slideInDown 0.5s ease-out;
+        }
+        
+        .alert-banner ul {
+            margin-bottom: 0;
+            padding-left: 1.5rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1060;
+        }
+
+        .toast {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        .toast-header {
+            background-color: white;
+            border-bottom: 1px solid #edf2f9;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+        
+        .toast-body {
+            background-color: white;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            position: relative;
+            max-width: 300px;
+        }
+        
+        .search-bar i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        .search-bar input {
+            padding-left: 35px;
+            border-radius: 20px;
+            background-color: #f8f9fa;
+        }
+
+        /* Dropdown styling */
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            padding: 0.5rem;
+        }
+        
+        .dropdown-item {
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.2s;
+        }
+        
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Animations */
+        @keyframes slideInDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <a href="#" class="sidebar-brand">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span>SmartMart</span>
+            </a>
+            
+            <div class="sidebar-nav nav nav-pills flex-column" id="inventoryTabs" role="tablist" aria-orientation="vertical">
+                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard-pane" type="button" role="tab" aria-controls="dashboard-pane" aria-selected="true">
+                    <i class="fa-solid fa-chart-pie fa-fw"></i> Overview
+                </button>
+                <button class="nav-link" id="catalog-tab" data-bs-toggle="tab" data-bs-target="#catalog-pane" type="button" role="tab" aria-controls="catalog-pane" aria-selected="false">
+                    <i class="fa-solid fa-boxes-stacked fa-fw"></i> Product Catalog
+                </button>
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-pane" type="button" role="tab" aria-controls="history-pane" aria-selected="false">
+                    <i class="fa-solid fa-clipboard-list fa-fw"></i> Audit Logs
+                </button>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold" id="staffGreeting">Welcome, Admin</div>
+                        <div class="small text-white-50">Inventory Supervisor</div>
+                    </div>
+                </div>
+                <button id="staffLogoutBtn" class="btn btn-outline-light w-100 mt-2">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Alert Container -->
+            <div id="alertsContainer" class="alert alert-banner d-none mb-4" role="alert">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fs-4 me-2"></i>
+                    <h5 class="alert-heading mb-0 fw-bold text-danger">Low Stock Alert</h5>
+                </div>
+                <p class="mb-2 text-muted">The following items are running low and require immediate attention:</p>
+                <ul id="alertsList" class="mb-0">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="inventoryTabsContent">
+                
+                <!-- Dashboard Pane -->
+                <div class="tab-pane fade show active" id="dashboard-pane" role="tabpanel" aria-labelledby="dashboard-tab">
+                    <div class="topbar">
+                        <h1 class="page-title">Dashboard Overview</h1>
+                        <div class="text-muted"><i class="fa-regular fa-calendar me-1"></i> <span id="currentDate"></span></div>
+                    </div>
+                    
+                    <!-- Stats Row (Dynamic from API) -->
+                    <div class="row g-4 mb-4 fade-in">
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-blue h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Total Products</h6>
+                                    <h2 class="mb-0 fw-bold" id="statTotalProducts">0</h2>
+                                </div>
+                                <i class="fa-solid fa-box bg-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-orange h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Low Stock Items</h6>
+                                    <h2 class="mb-0 fw-bold" id="statLowStock">0</h2>
+                                </div>
+                                <i class="fa-solid fa-exclamation-triangle bg-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-green h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Total Inventory Value</h6>
+                                    <h2 class="mb-0 fw-bold" id="statTotalValue">$0</h2>
+                                </div>
+                                <i class="fa-solid fa-dollar-sign bg-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-purple h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Total Stock Units</h6>
+                                    <h2 class="mb-0 fw-bold" id="statTotalUnits">0</h2>
+                                </div>
+                                <i class="fa-solid fa-cubes bg-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Info / Instructions -->
+                    <div class="card fade-in">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="fa-solid fa-circle-info text-primary me-2"></i> System Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Welcome to the SmartMart Inventory Management System. From the sidebar navigation, you can access:</p>
+                            <ul>
+                                <li><strong>Product Catalog:</strong> View all inventory, add new products, restock items, or log damaged/expired goods.</li>
+                                <li><strong>Audit Logs:</strong> Review the complete history of all inventory adjustments and actions performed by staff.</li>
+                            </ul>
+                            <p class="mb-0 text-muted">Ensure all physical shipments are logged promptly to maintain accurate digital records.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catalog Pane -->
+                <div class="tab-pane fade" id="catalog-pane" role="tabpanel" aria-labelledby="catalog-tab">
+                    <div class="topbar">
+                        <h1 class="page-title">Product Catalog</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                            <i class="fa-solid fa-plus"></i> Add New Product
+                        </button>
+                    </div>
+
+                    <div class="card fade-in">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title">Inventory Master List</h5>
+                            <div class="search-bar">
+                                <i class="fa-solid fa-search"></i>
+                                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Search products..." oninput="filterProducts()">
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Stock Qty</th>
+                                        <th>Reserved</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History Pane -->
+                <div class="tab-pane fade" id="history-pane" role="tabpanel" aria-labelledby="history-tab">
+                    <div class="topbar">
+                        <h1 class="page-title">Audit Logs</h1>
+                    </div>
+                    
+                    <div class="card fade-in">
+                        <div class="card-header">
+                            <h5 class="card-title">Inventory Action History</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Staff User</th>
+                                        <th>Product</th>
+                                        <th>Action Type</th>
+                                        <th>Change</th>
+                                        <th>New Qty</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Add Stock Modal -->
+    <div class="modal fade" id="addStockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="addStockForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fa-solid fa-box-open me-2"></i>Add New Product</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Product Name</label>
+                            <input type="text" class="form-control" id="addName" required placeholder="e.g. Fresh Apples">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Category</label>
+                            <input type="text" class="form-control" id="addCategory" required placeholder="e.g. Produce">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted fw-semibold">Price ($)</label>
+                                <input type="number" step="0.01" class="form-control" id="addPrice" required placeholder="0.00">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label text-muted fw-semibold">Initial Stock Qty</label>
+                                <input type="number" class="form-control" id="addQty" required placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> Save Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adjust Stock Modal -->
+    <div class="modal fade" id="adjustStockModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="adjustStockForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="adjustModalTitle">Update Stock</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="adjustErrorAlert" class="alert alert-danger d-none py-2 px-3 mb-3" role="alert"></div>
+                        <input type="hidden" id="adjustProductId">
+                        <input type="hidden" id="adjustActionType">
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Target Product</label>
+                            <div class="p-2 bg-light border rounded fw-bold text-primary" id="adjustProductName"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Quantity to Adjust</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fa-solid fa-calculator"></i></span>
+                                <input type="number" class="form-control" id="adjustQty" required min="1" placeholder="Enter amount">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Remarks/Notes</label>
+                            <textarea class="form-control" id="adjustNotes" rows="2" placeholder="Optional details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Confirm Adjustment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <form id="deleteForm">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title"><i class="fa-solid fa-triangle-exclamation me-2"></i>Confirm Deletion</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center py-4">
+                        <i class="fa-regular fa-trash-can text-danger mb-3" style="font-size: 3rem;"></i>
+                        <input type="hidden" id="deleteProductId">
+                        <h6 class="mb-1">Are you sure you want to delete</h6>
+                        <strong class="fs-5 text-dark d-block mb-3" id="deleteProductName"></strong>
+                        <p class="text-muted small mb-3">This action cannot be undone.</p>
+                        
+                        <div class="text-start">
+                            <label class="form-label small text-muted fw-semibold">Reason for deletion (Optional)</label>
+                            <input type="text" class="form-control form-control-sm" id="deleteNotes" placeholder="e.g. Discontinued">
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-center border-0 pt-0">
+                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger px-4">Delete Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Toast -->
+    <div class="toast-container">
+        <div id="lowStockToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="5000">
+            <div class="toast-header border-bottom-0 pb-0">
+                <i class="fa-solid fa-bell text-warning me-2 fs-5"></i>
+                <strong class="me-auto text-dark">Automated Alert</strong>
+                <small class="text-muted">Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body pt-2 pb-3 px-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 me-3">
+                        <div class="bg-warning bg-opacity-25 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="fa-solid fa-arrow-trend-down text-warning"></i>
+                        </div>
+                    </div>
+                    <div id="lowStockToastMsg" class="mb-0 text-dark"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script for setting current date in dashboard -->
+    <script>
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    </script>
+
+    <!-- Original Preserved JavaScript -->
+    <script>
+    const staffToken = localStorage.getItem('staffToken');
+    const staffUsername = localStorage.getItem('staffUsername') || 'Admin';
+    if (!staffToken) window.location.href = 'staff-login.html';
+    document.getElementById('staffGreeting').innerText = `Welcome, ${staffUsername}`;
+
+    document.getElementById('staffLogoutBtn').addEventListener('click', function() {
+        localStorage.removeItem('staffToken');
+        localStorage.removeItem('staffRole');
+        localStorage.removeItem('staffUsername');
+        window.location.href = 'index.html';
+    });
+
+    const headers = {
+        'Content-Type': 'application/json',
+        'X-Staff-Username': staffUsername
+    };
+
+    function loadDashboard() {
+        loadInventory();
+        loadAlerts();
+        loadHistory();
+    }
+
+    function loadInventory() {
+        fetch('http://localhost:8080/api/inventory', { headers })
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('inventoryTableBody');
+                tbody.innerHTML = '';
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No active products found.</td></tr>';
+                    // Update stats to 0
+                    document.getElementById('statTotalProducts').innerText = '0';
+                    document.getElementById('statTotalValue').innerText = '$0.00';
+                    document.getElementById('statTotalUnits').innerText = '0';
+                    return;
+                }
+
+                // Calculate real stats from live data
+                let totalProducts = data.length;
+                let lowStockCount = 0;
+                let totalValue = 0;
+                let totalUnits = 0;
+
+                data.forEach(item => {
+                    const isLow = item.stockQty <= item.reorderLevel;
+                    if (isLow) lowStockCount++;
+                    totalValue += item.price * item.stockQty;
+                    totalUnits += item.stockQty;
+
+                    const rowClass = isLow ? 'low-stock-row' : '';
+                    const badge = isLow ? `<span class="badge bg-danger">Low Stock</span>` : `<span class="badge bg-success">Good</span>`;
+                    
+                    tbody.innerHTML += `
+                        <tr class="${rowClass}">
+                            <td>${item.id}</td>
+                            <td>${item.name}</td>
+                            <td>${item.category}</td>
+                            <td>$${item.price.toFixed(2)}</td>
+                            <td>${item.stockQty} ${badge}</td>
+                            <td>${item.reservedQty}</td>
+                            <td>
+                                <div class="dropdown">
+                                  <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    Select Operation
+                                  </button>
+                                  <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" onclick="openAdjustModal(${item.id}, '${item.name}', 'RESTOCK')">Log New Shipment (+)</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="openAdjustModal(${item.id}, '${item.name}', 'DAMAGED_GOODS')">Log Damaged Goods (-)</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="openAdjustModal(${item.id}, '${item.name}', 'EXPIRED')">Log Expired Goods (-)</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="openDeleteModal(${item.id}, '${item.name}')">Delete Item</a></li>
+                                  </ul>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                // Update overview stat cards with real data
+                document.getElementById('statTotalProducts').innerText = totalProducts;
+                document.getElementById('statLowStock').innerText = lowStockCount;
+                document.getElementById('statTotalValue').innerText = '$' + totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById('statTotalUnits').innerText = totalUnits.toLocaleString();
+            });
+    }
+
+    // Search / Filter products in the catalog table
+    function filterProducts() {
+        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+        const rows = document.getElementById('inventoryTableBody').querySelectorAll('tr');
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    }
+
+    function loadAlerts() {
+        fetch('http://localhost:8080/api/inventory/alerts', { headers })
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('alertsContainer');
+                const list = document.getElementById('alertsList');
+                list.innerHTML = '';
+                if(data.length > 0) {
+                    container.classList.remove('d-none');
+                    data.forEach(item => {
+                        list.innerHTML += `<li><strong>${item.name}</strong> (Only ${item.stockQty} left in stock)</li>`;
+                    });
+                } else {
+                    container.classList.add('d-none');
+                }
+            });
+    }
+
+    function loadHistory() {
+        fetch('http://localhost:8080/api/inventory-logs', { headers })
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('historyTableBody');
+                tbody.innerHTML = '';
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No audit logs found.</td></tr>';
+                    return;
+                }
+                data.forEach(log => {
+                    const dateObj = new Date(log.createdAt);
+                    const actionClass = log.quantityChange >= 0 ? 'text-success' : 'text-danger';
+                    const sign = log.quantityChange > 0 ? '+' : '';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${dateObj.toLocaleString()}</td>
+                            <td><span class="badge bg-secondary">${log.staffUsername}</span></td>
+                            <td>${log.productName} (ID: ${log.productId})</td>
+                            <td>${log.actionType.replace('_', ' ')}</td>
+                            <td class="fw-bold ${actionClass}">${sign}${log.quantityChange}</td>
+                            <td>${log.quantityAfter}</td>
+                            <td>${log.notes || ''}</td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    // Add Product Form
+    document.getElementById('addStockForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('addName').value,
+            category: document.getElementById('addCategory').value,
+            price: document.getElementById('addPrice').value,
+            stockQty: document.getElementById('addQty').value
+        };
+        fetch('http://localhost:8080/api/inventory', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(payload)
+        }).then(() => {
+            bootstrap.Modal.getInstance(document.getElementById('addStockModal')).hide();
+            this.reset();
+            loadDashboard();
+        });
+    });
+
+    // Setup Dynamic Update Modal
+    function openAdjustModal(id, name, actionType) {
+        document.getElementById('adjustProductId').value = id;
+        document.getElementById('adjustProductName').innerText = name;
+        document.getElementById('adjustActionType').value = actionType;
+        document.getElementById('adjustQty').value = '';
+        document.getElementById('adjustNotes').value = '';
+        
+        document.getElementById('adjustErrorAlert').classList.add('d-none');
+        
+        let title = "Update Stock";
+        if (actionType === 'RESTOCK') title = "Log New Shipment (+)";
+        if (actionType === 'DAMAGED_GOODS') title = "Log Damaged Goods (-)";
+        if (actionType === 'EXPIRED') title = "Log Expired Goods (-)";
+        
+        document.getElementById('adjustModalTitle').innerText = title;
+        new bootstrap.Modal(document.getElementById('adjustStockModal')).show();
+    }
+
+    // Execute Database Transaction (Update)
+    document.getElementById('adjustStockForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('adjustProductId').value;
+        const payload = {
+            amount: document.getElementById('adjustQty').value,
+            actionType: document.getElementById('adjustActionType').value,
+            reason: document.getElementById('adjustNotes').value
+        };
+        
+        fetch(`http://localhost:8080/api/inventory/${id}/adjust`, {
+            method: 'PUT',
+            headers: headers,
+            body: JSON.stringify(payload)
+        })
+        .then(async res => {
+            if (!res.ok) {
+                const errData = await res.json();
+                throw new Error(errData.error || 'Validation failed');
+            }
+            return res.json();
+        })
+        .then(updatedItem => {
+            bootstrap.Modal.getInstance(document.getElementById('adjustStockModal')).hide();
+            loadDashboard();
+            
+            if (updatedItem.stockQty <= updatedItem.reorderLevel) {
+                document.getElementById('lowStockToastMsg').innerText = `Automated Alert: ${updatedItem.name} dropped to ${updatedItem.stockQty} unit(s).`;
+                new bootstrap.Toast(document.getElementById('lowStockToast')).show();
+            }
+        })
+        .catch(err => {
+            const alertBox = document.getElementById('adjustErrorAlert');
+            alertBox.innerText = err.message;
+            alertBox.classList.remove('d-none');
+        });
+    });
+
+    // Delete Form
+    function openDeleteModal(id, name) {
+        document.getElementById('deleteProductId').value = id;
+        document.getElementById('deleteProductName').innerText = name;
+        document.getElementById('deleteNotes').value = '';
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    document.getElementById('deleteForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const id = document.getElementById('deleteProductId').value;
+        const payload = { reason: document.getElementById('deleteNotes').value };
+        
+        fetch(`http://localhost:8080/api/inventory/${id}`, {
+            method: 'DELETE',
+            headers: headers,
+            body: JSON.stringify(payload)
+        }).then(() => {
+            bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            loadDashboard();
+        });
+    });
+
+    // Sync History on Tab Change
+    document.getElementById('history-tab').addEventListener('shown.bs.tab', function () {
+        loadHistory();
+    });
+
+    // Initial Load
+    loadDashboard();
+    </script>
+</body>
+</html>
