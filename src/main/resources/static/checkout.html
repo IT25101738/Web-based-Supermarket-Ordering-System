@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input[type="text"], input[type="file"], select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn { padding: 10px 15px; width: 100%; color: white; background-color: #28a745; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Checkout</h2>
+        <form id="checkoutForm" onsubmit="submitCheckout(event)">
+            <div class="form-group">
+                <label>Delivery Type</label>
+                <select id="deliveryType" name="deliveryType" onchange="toggleAddress()" required>
+                    <option value="Delivery">Home Delivery</option>
+                    <option value="Pickup">Store Pickup</option>
+                </select>
+            </div>
+            <div class="form-group" id="addressGroup">
+                <label>Delivery Address</label>
+                <input type="text" id="address" name="address" placeholder="Enter delivery address">
+            </div>
+            <div class="form-group">
+                <label>Bank Transfer Receipt (Required)</label>
+                <input type="file" id="receipt" name="receipt" required>
+            </div>
+            <button type="submit" class="btn">Place Order</button>
+        </form>
+    </div>
+
+    <script>
+        const customerEmail = localStorage.getItem('customerEmail');
+        if(!customerEmail) {
+            alert('Please login first');
+            window.location.href = '/login.html';
+        }
+
+        function toggleAddress() {
+            const type = document.getElementById('deliveryType').value;
+            document.getElementById('addressGroup').style.display = type === 'Delivery' ? 'block' : 'none';
+        }
+
+        async function submitCheckout(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('customerEmail', customerEmail);
+            formData.append('deliveryType', document.getElementById('deliveryType').value);
+            
+            const address = document.getElementById('address').value;
+            if (document.getElementById('deliveryType').value === 'Delivery') {
+                formData.append('address', address);
+            }
+            
+            const fileInput = document.getElementById('receipt');
+            if(fileInput.files.length > 0) {
+                formData.append('receipt', fileInput.files[0]);
+            }
+
+            try {
+                const res = await fetch('/api/cart/checkout', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const text = await res.text();
+                if(res.ok) {
+                    alert(text);
+                    window.location.href = '/customer-dashboard.html';
+                } else {
+                    alert('Error: ' + text);
+                }
+            } catch (error) {
+                alert('Checkout failed.');
+            }
+        }
+    </script>
+</body>
+</html>

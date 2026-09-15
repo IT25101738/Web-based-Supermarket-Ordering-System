@@ -8,7 +8,16 @@ public class HomeController {
 
     @GetMapping("/")
     public String home() {
-        // Returns the index.html template from the templates folder
-        return "index";
+        return "forward:/index.html";
+    }
+
+    @GetMapping("/cart")
+    public String cart() {
+        return "forward:/cart.html";
+    }
+
+    @GetMapping("/checkout")
+    public String checkout() {
+        return "forward:/checkout.html";
     }
 }
