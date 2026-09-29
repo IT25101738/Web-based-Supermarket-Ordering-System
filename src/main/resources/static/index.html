@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -107,6 +107,22 @@
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Ad Carousel */
+        #adCarouselSection img { width: 100%; max-height: 400px; object-fit: cover; }
+        .carousel-caption { background: rgba(0,0,0,0.45); border-radius: 10px; padding: 0.75rem 1.5rem; bottom: 1.5rem; }
+
+        /* Deal Cards */
+        .deal-card { background: #fff; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.06); overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; height: 100%; display: flex; flex-direction: column; }
+        .deal-card:hover { transform: translateY(-6px); box-shadow: 0 16px 35px rgba(0,0,0,0.1); }
+        .deal-ribbon { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; font-weight: 700; font-size: 0.85rem; padding: 0.3rem 0.8rem; position: absolute; top: 0; left: 0; border-radius: 0 0 10px 0; }
+        .deal-top { position: relative; padding: 2.5rem 1.5rem 1.5rem; text-align: center; background: linear-gradient(180deg, #fff5f5 0%, #fff 100%); }
+        .deal-emoji { font-size: 3.5rem; line-height: 1; }
+        .deal-body { padding: 1rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .deal-name { font-weight: 700; font-size: 1rem; color: #1a1a2e; margin-bottom: 0.25rem; }
+        .deal-prices { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .deal-original { font-size: 0.9rem; color: #aaa; text-decoration: line-through; }
+        .deal-new { font-size: 1.35rem; font-weight: 800; color: #e74c3c; }
     </style>
 </head>
 <body>
@@ -137,6 +153,34 @@
             <button id="startShoppingBtn" class="btn btn-start">
                 Start Shopping <i class="fas fa-arrow-right ms-2"></i>
             </button>
+        </div>
+    </section>
+
+    <!-- â•â•â• ADVERTISEMENT BANNER CAROUSEL â•â•â• -->
+    <section id="adCarouselSection" class="py-0" style="display:none">
+        <div id="adCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4000">
+            <div class="carousel-indicators" id="adIndicators"></div>
+            <div class="carousel-inner" id="adSlides"></div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#adCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#adCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- â•â•â• DISCOUNTED PRODUCTS â•â•â• -->
+    <section id="dealsSection" class="py-5" style="background:#fff5f5; display:none">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1" style="color:#1a1a2e">ðŸ”¥ Today's Hot Deals</h2>
+                    <p class="text-muted mb-0">Limited-time offers you don't want to miss</p>
+                </div>
+                <a href="advertisement.html" class="btn btn-outline-danger rounded-pill px-4 fw-semibold">View All Deals <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+            <div class="row g-4" id="dealsRow"></div>
         </div>
     </section>
 
@@ -180,6 +224,78 @@
         document.getElementById('startShoppingBtn').addEventListener('click', function() {
             window.location.href = 'login.html';
         });
+
+        const API = 'http://localhost:8080';
+        const fmtLKR = n => 'LKR ' + parseFloat(n || 0).toFixed(2);
+
+        // â”€â”€ Load Advertisement Banner Carousel â”€â”€
+        async function loadAdCarousel() {
+            try {
+                const res = await fetch(`${API}/api/advertisements/active`);
+                if (!res.ok) return;
+                const ads = await res.json();
+                if (!ads.length) return;
+
+                const section = document.getElementById('adCarouselSection');
+                const indicators = document.getElementById('adIndicators');
+                const slides = document.getElementById('adSlides');
+
+                indicators.innerHTML = ads.map((_, i) =>
+                    `<button type="button" data-bs-target="#adCarousel" data-bs-slide-to="${i}" ${i === 0 ? 'class="active"' : ''}></button>`
+                ).join('');
+
+                slides.innerHTML = ads.map((ad, i) => `
+                    <div class="carousel-item ${i === 0 ? 'active' : ''}">
+                        <a href="${ad.linkUrl || 'advertisement.html'}">
+                            <img src="${ad.imageUrl}" class="d-block w-100" alt="${ad.title || 'SmartMart Promotion'}"
+                                 onerror="this.src='https://via.placeholder.com/1200x400/4361ee/fff?text=SmartMart+Deals'">
+                        </a>
+                        ${ad.title ? `<div class="carousel-caption d-none d-md-block"><h5>${ad.title}</h5></div>` : ''}
+                    </div>`).join('');
+
+                section.style.display = 'block';
+            } catch (e) { /* silently skip if API unavailable */ }
+        }
+
+        // â”€â”€ Load Discounted Products â”€â”€
+        async function loadDeals() {
+            try {
+                const res = await fetch(`${API}/api/discounts/current`);
+                if (!res.ok) return;
+                const deals = await res.json();
+                if (!deals.length) return;
+
+                const section = document.getElementById('dealsSection');
+                const row = document.getElementById('dealsRow');
+
+                row.innerHTML = deals.slice(0, 8).map(d => `
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="deal-card">
+                            <div class="deal-top">
+                                <div class="deal-ribbon">${d.discountPercentage}% OFF</div>
+                                <div class="deal-emoji">${d.imageEmoji || 'ðŸ·ï¸'}</div>
+                            </div>
+                            <div class="deal-body">
+                                <div class="deal-name">${d.name}</div>
+                                <div class="text-muted small mb-2">${d.category || ''}</div>
+                                <div class="deal-prices">
+                                    <span class="deal-original">${fmtLKR(d.originalPrice)}</span>
+                                    <span class="deal-new">${fmtLKR(d.discountedPrice)}</span>
+                                </div>
+                                <a href="login.html" class="btn btn-outline-danger rounded-pill btn-sm mt-auto fw-semibold">
+                                    <i class="fas fa-shopping-cart me-1"></i>Shop Now
+                                </a>
+                            </div>
+                        </div>
+                    </div>`).join('');
+
+                section.style.display = 'block';
+            } catch (e) { /* silently skip if API unavailable */ }
+        }
+
+        // â”€â”€ Init â”€â”€
+        loadAdCarousel();
+        loadDeals();
     </script>
 </body>
 </html>
