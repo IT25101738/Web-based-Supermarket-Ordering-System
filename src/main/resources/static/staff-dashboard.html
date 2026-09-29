@@ -202,6 +202,7 @@
 
         .table-responsive {
             padding: 0 1.5rem 1.5rem;
+            overflow: visible;
         }
 
         .table {
@@ -227,12 +228,11 @@
         }
 
         .table tbody tr {
-            transition: background-color 0.2s ease, transform 0.2s ease;
+            transition: background-color 0.2s ease;
         }
 
         .table tbody tr:hover {
             background-color: #f8f9fa;
-            transform: scale(1.005);
         }
 
         /* Buttons & Badges */
@@ -386,6 +386,7 @@
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
             border-radius: 8px;
             padding: 0.5rem;
+            z-index: 1050;
         }
         
         .dropdown-item {
@@ -419,22 +420,26 @@
 
     <div class="wrapper">
         <!-- Sidebar Navigation -->
+        <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <a href="#" class="sidebar-brand">
                 <i class="fa-solid fa-basket-shopping"></i>
                 <span>SmartMart</span>
             </a>
             
-            <div class="sidebar-nav nav nav-pills flex-column" id="inventoryTabs" role="tablist" aria-orientation="vertical">
-                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard-pane" type="button" role="tab" aria-controls="dashboard-pane" aria-selected="true">
-                    <i class="fa-solid fa-chart-pie fa-fw"></i> Overview
-                </button>
-                <button class="nav-link" id="catalog-tab" data-bs-toggle="tab" data-bs-target="#catalog-pane" type="button" role="tab" aria-controls="catalog-pane" aria-selected="false">
-                    <i class="fa-solid fa-boxes-stacked fa-fw"></i> Product Catalog
-                </button>
-                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-pane" type="button" role="tab" aria-controls="history-pane" aria-selected="false">
-                    <i class="fa-solid fa-clipboard-list fa-fw"></i> Audit Logs
-                </button>
+            <div class="sidebar-nav">
+                <a href="staff-dashboard.html" class="nav-link active" data-roles="Inventory Supervisor,System Admin">
+                    <i class="fa-solid fa-boxes-stacked fa-fw"></i> Inventory Management
+                </a>
+                <a href="order-management.html" class="nav-link" data-roles="Order Manager,Checkout Supervisor,System Admin">
+                    <i class="fa-solid fa-truck-fast fa-fw"></i> Order Management
+                </a>
+                <a href="complaint-management.html" class="nav-link" data-roles="Support Manager,System Admin">
+                    <i class="fa-solid fa-headset fa-fw"></i> Support Tickets
+                </a>
+                <a href="management-dashboard.html" class="nav-link" data-roles="Store Manager,Finance Manager,System Admin" id="nav-management">
+                    <i class="fa-solid fa-chart-line fa-fw"></i> Management Dashboard
+                </a>
             </div>
             
             <div class="sidebar-footer">
@@ -444,10 +449,10 @@
                     </div>
                     <div>
                         <div class="fw-bold" id="staffGreeting">Welcome, Admin</div>
-                        <div class="small text-white-50">Inventory Supervisor</div>
+                        <div class="small text-white-50" id="staffRoleDisplay">System Admin</div>
                     </div>
                 </div>
-                <button id="staffLogoutBtn" class="btn btn-outline-light w-100 mt-2">
+                <button id="staffLogoutBtn" class="btn btn-outline-light w-100 mt-2" onclick="logout()">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
                 </button>
             </div>
@@ -455,6 +460,24 @@
 
         <!-- Main Content Area -->
         <main class="main-content">
+            <!-- Internal Tab Navigation -->
+            <ul class="nav nav-pills mb-4" id="inventoryTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="dashboard-tab" data-bs-toggle="pill" data-bs-target="#dashboard-pane" type="button" role="tab" aria-controls="dashboard-pane" aria-selected="true" style="border-radius: 8px; font-weight: 500;">
+                        <i class="fa-solid fa-chart-pie me-2"></i>Overview
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-muted" id="catalog-tab" data-bs-toggle="pill" data-bs-target="#catalog-pane" type="button" role="tab" aria-controls="catalog-pane" aria-selected="false" style="border-radius: 8px; font-weight: 500;">
+                        <i class="fa-solid fa-boxes-stacked me-2"></i>Product Catalog
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link text-muted" id="history-tab" data-bs-toggle="pill" data-bs-target="#history-pane" type="button" role="tab" aria-controls="history-pane" aria-selected="false" style="border-radius: 8px; font-weight: 500;">
+                        <i class="fa-solid fa-clipboard-list me-2"></i>Audit Logs
+                    </button>
+                </li>
+            </ul>
             
             <!-- Alert Container -->
             <div id="alertsContainer" class="alert alert-banner d-none mb-4" role="alert">
@@ -502,9 +525,9 @@
                             <div class="card stat-card bg-gradient-green h-100">
                                 <div class="card-body">
                                     <h6 class="text-white-50 mb-1">Total Inventory Value</h6>
-                                    <h2 class="mb-0 fw-bold" id="statTotalValue">$0</h2>
+                                    <h2 class="mb-0 fw-bold" id="statTotalValue">LKR 0.00</h2>
                                 </div>
-                                <i class="fa-solid fa-dollar-sign bg-icon"></i>
+                                <i class="fa-solid fa-money-bill-wave bg-icon"></i>
                             </div>
                         </div>
                         <div class="col-md-3">
@@ -556,9 +579,11 @@
                                 <thead>
                                     <tr>
                                         <th>ID</th>
+                                        <th>Image</th>
                                         <th>Name</th>
                                         <th>Category</th>
                                         <th>Price</th>
+                                        <th>Unit</th>
                                         <th>Stock Qty</th>
                                         <th>Reserved</th>
                                         <th>Actions</th>
@@ -619,23 +644,55 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label text-muted fw-semibold">Product Name</label>
-                            <input type="text" class="form-control" id="addName" required placeholder="e.g. Fresh Apples">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-muted fw-semibold">Category</label>
-                            <input type="text" class="form-control" id="addCategory" required placeholder="e.g. Produce">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label text-muted fw-semibold">Product Name</label>
+                                <input type="text" class="form-control" id="addName" required placeholder="e.g. Fresh Apples">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-muted fw-semibold">Category</label>
+                                <select class="form-select" id="addCategory" required>
+                                    <option value="" disabled selected>Select...</option>
+                                    <option value="Produce">Produce</option>
+                                    <option value="Meat & Seafood">Meat & Seafood</option>
+                                    <option value="Dairy & Eggs">Dairy & Eggs</option>
+                                    <option value="Bakery">Bakery</option>
+                                    <option value="Pantry">Pantry</option>
+                                    <option value="Snacks">Snacks</option>
+                                    <option value="Beverages">Beverages</option>
+                                    <option value="Personal Care">Personal Care</option>
+                                    <option value="Household">Household</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted fw-semibold">Price ($)</label>
-                                <input type="number" step="0.01" class="form-control" id="addPrice" required placeholder="0.00">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-muted fw-semibold">Price (LKR)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">LKR</span>
+                                    <input type="number" step="0.01" class="form-control" id="addPrice" required placeholder="0.00">
+                                </div>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label text-muted fw-semibold">Initial Stock Qty</label>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-muted fw-semibold">Unit Type</label>
+                                <select class="form-select" id="addUnitType" required>
+                                    <option value="PER_UNIT">Per Unit</option>
+                                    <option value="PER_KG">Per KG</option>
+                                    <option value="PER_100G">Per 100g</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-muted fw-semibold">Initial Stock</label>
                                 <input type="number" class="form-control" id="addQty" required placeholder="0">
                             </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Description (Optional)</label>
+                            <input type="text" class="form-control" id="addDescription" placeholder="Short description of the product...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-semibold">Product Image (Optional)</label>
+                            <input class="form-control" type="file" id="addImageFile" accept="image/*">
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -749,15 +806,46 @@
     <script>
     const staffToken = localStorage.getItem('staffToken');
     const staffUsername = localStorage.getItem('staffUsername') || 'Admin';
+    const staffRole = localStorage.getItem('staffRole') || '';
+    
     if (!staffToken) window.location.href = 'staff-login.html';
+    
     document.getElementById('staffGreeting').innerText = `Welcome, ${staffUsername}`;
+    if(document.getElementById('staffRoleDisplay')) {
+        document.getElementById('staffRoleDisplay').innerText = staffRole;
+    }
 
-    document.getElementById('staffLogoutBtn').addEventListener('click', function() {
-        localStorage.removeItem('staffToken');
-        localStorage.removeItem('staffRole');
-        localStorage.removeItem('staffUsername');
-        window.location.href = 'index.html';
+        // Global Sidebar RBAC & Active State Setup
+    const currentRole = localStorage.getItem('staffRole') || '';
+    const sidebarUsername = localStorage.getItem('staffUsername') || 'Admin';
+    
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+        const allowedRoles = link.getAttribute('data-roles');
+        if (allowedRoles && !allowedRoles.split(',').includes(currentRole)) {
+            link.style.display = 'none';
+        }
     });
+
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => link.classList.remove('active'));
+    if (currentPath.includes('staff-dashboard')) { const el = document.getElementById('nav-inventory'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('order-management')) { const el = document.getElementById('nav-orders'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('complaint-management')) { const el = document.getElementById('nav-support'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('management-dashboard') || currentPath.includes('admin-dashboard')) { const el = document.getElementById('nav-management'); if(el) el.classList.add('active'); }
+
+    if(document.getElementById('sidebarGreeting')) document.getElementById('sidebarGreeting').innerText = 'Welcome, ' + sidebarUsername;
+    if(document.getElementById('sidebarRole')) document.getElementById('sidebarRole').innerText = currentRole;
+    if(document.getElementById('sidebarAvatar')) document.getElementById('sidebarAvatar').innerText = sidebarUsername.charAt(0).toUpperCase();
+
+    function logout() {
+        localStorage.removeItem('staffToken');
+        localStorage.removeItem('staffUsername');
+        localStorage.removeItem('staffRole');
+        window.location.href = 'index.html';
+    }
+
+
+
 
     const headers = {
         'Content-Type': 'application/json',
@@ -777,10 +865,10 @@
                 const tbody = document.getElementById('inventoryTableBody');
                 tbody.innerHTML = '';
                 if(data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No active products found.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No active products found.</td></tr>';
                     // Update stats to 0
                     document.getElementById('statTotalProducts').innerText = '0';
-                    document.getElementById('statTotalValue').innerText = '$0.00';
+                    document.getElementById('statTotalValue').innerText = 'LKR 0.00';
                     document.getElementById('statTotalUnits').innerText = '0';
                     return;
                 }
@@ -800,12 +888,22 @@
                     const rowClass = isLow ? 'low-stock-row' : '';
                     const badge = isLow ? `<span class="badge bg-danger">Low Stock</span>` : `<span class="badge bg-success">Good</span>`;
                     
+                    const imgHtml = (item.imageUrl && item.imageUrl.trim()) 
+                        ? `<img src="${item.imageUrl}" alt="${item.name}" class="rounded border" style="width: 42px; height: 42px; object-fit: cover;">`
+                        : `<div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted" style="width: 42px; height: 42px;"><i class="fa-solid fa-image"></i></div>`;
+
+                    let unitBadge = '<span class="badge bg-secondary">Unit</span>';
+                    if (item.unitType === 'PER_KG') unitBadge = '<span class="badge bg-info text-dark">KG</span>';
+                    else if (item.unitType === 'PER_100G') unitBadge = '<span class="badge bg-warning text-dark">100g</span>';
+                    
                     tbody.innerHTML += `
                         <tr class="${rowClass}">
                             <td>${item.id}</td>
-                            <td>${item.name}</td>
+                            <td>${imgHtml}</td>
+                            <td><strong>${item.name}</strong></td>
                             <td>${item.category}</td>
-                            <td>$${item.price.toFixed(2)}</td>
+                            <td>LKR ${item.price.toFixed(2)}</td>
+                            <td>${unitBadge}</td>
                             <td>${item.stockQty} ${badge}</td>
                             <td>${item.reservedQty}</td>
                             <td>
@@ -829,7 +927,7 @@
                 // Update overview stat cards with real data
                 document.getElementById('statTotalProducts').innerText = totalProducts;
                 document.getElementById('statLowStock').innerText = lowStockCount;
-                document.getElementById('statTotalValue').innerText = '$' + totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                document.getElementById('statTotalValue').innerText = 'LKR ' + totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 document.getElementById('statTotalUnits').innerText = totalUnits.toLocaleString();
             });
     }
@@ -892,23 +990,58 @@
     }
 
     // Add Product Form
-    document.getElementById('addStockForm').addEventListener('submit', function(e) {
+    document.getElementById('addStockForm').addEventListener('submit', async function(e) {
         e.preventDefault();
+        
+        let imageUrl = null;
+        const fileInput = document.getElementById('addImageFile');
+        if (fileInput.files.length > 0) {
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            try {
+                const imgRes = await fetch('http://localhost:8080/api/inventory/upload-image', {
+                    method: 'POST',
+                    headers: { 'X-Staff-Username': staffUsername },
+                    body: formData
+                });
+                if (imgRes.ok) {
+                    const imgData = await imgRes.json();
+                    imageUrl = imgData.imageUrl;
+                }
+            } catch (err) {
+                console.error('Image upload failed', err);
+            }
+        }
+
         const payload = {
-            name: document.getElementById('addName').value,
+            name: document.getElementById('addName').value.trim(),
             category: document.getElementById('addCategory').value,
-            price: document.getElementById('addPrice').value,
-            stockQty: document.getElementById('addQty').value
+            price: parseFloat(document.getElementById('addPrice').value) || 0.0,
+            stockQty: parseInt(document.getElementById('addQty').value, 10) || 0,
+            unitType: document.getElementById('addUnitType').value || 'PER_UNIT',
+            description: document.getElementById('addDescription').value.trim(),
+            reorderLevel: 5,
+            status: 'ACTIVE',
+            imageUrl: imageUrl
         };
-        fetch('http://localhost:8080/api/inventory', {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify(payload)
-        }).then(() => {
-            bootstrap.Modal.getInstance(document.getElementById('addStockModal')).hide();
-            this.reset();
-            loadDashboard();
-        });
+        try {
+            const res = await fetch('http://localhost:8080/api/inventory', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('addStockModal')).hide();
+                this.reset();
+                loadDashboard();
+            } else {
+                const errData = await res.json().catch(() => null);
+                alert('Failed to add product: ' + (errData && errData.message ? errData.message : res.statusText));
+            }
+        } catch (err) {
+            console.error('Error adding product:', err);
+            alert('Error adding product. Please check your network or server connection.');
+        }
     });
 
     // Setup Dynamic Update Modal
@@ -1001,3 +1134,6 @@
     </script>
 </body>
 </html>
+
+
+
