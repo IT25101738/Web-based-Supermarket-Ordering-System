@@ -2,108 +2,126 @@ package com.supermarket.supermarket_ordering_system.controller;
 
 import com.supermarket.supermarket_ordering_system.model.Customer;
 import com.supermarket.supermarket_ordering_system.repository.CustomerRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-@RestController // tells spring this class handles web requests
-@RequestMapping("/api/customers") // base URL (so all endpoints start with /api/customers)
+import java.util.Map;
+
+/**
+ * CustomerController manages customer registration, authentication, profile updates, and account deletion.
+ * Concepts Demonstrated:
+ * - Basic OOP: Encapsulation, Constructor Injection, Object Instantiation.
+ * - Procedural Basics: if/else logic, string comparison, null checks.
+ * - CRUD Operations: Full Create, Read, Update, Delete lifecycle.
+ * - Exception Handling: Explicit throw new RuntimeException().
+ */
+// @RestController: Designates this class as a Spring REST controller producing JSON responses
+@RestController
+// @RequestMapping: Defines base URL path for all customer endpoints
+@RequestMapping("/api/customers")
+// @CrossOrigin: Allows frontend client to access endpoints
+@CrossOrigin("*")
 public class CustomerController {
 
     private final CustomerRepository customerRepository;
 
+    /**
+     * Parameterized Constructor for dependency injection.
+     */
     public CustomerController(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
     }
 
-    // CREATE: Register a new customer
-    @PostMapping("/register") // post use to assign values to db
-    public Customer createCustomer(@RequestBody java.util.Map<String, String> requestData) {
-
-        // extract the raw text data sent from our HTML form
+    /**
+     * [CREATE OPERATION]
+     * POST /api/customers/register
+     * Registers a new customer in the database.
+     */
+    @PostMapping("/register")
+    public Customer createCustomer(@RequestBody Map<String, String> requestData) {
         String name = requestData.get("name");
         String email = requestData.get("email");
         String password = requestData.get("password");
         String contactNumber = requestData.get("contactNumber");
         String address = requestData.get("address");
 
-        // create the new object
         Customer newCustomer = new Customer(name, email, password, contactNumber, address);
-
-        // save it to the database.
         return customerRepository.save(newCustomer);
     }
 
-    // READ: The Login Method
+    /**
+     * [READ / AUTHENTICATION OPERATION]
+     * POST /api/customers/login
+     * Authenticates customer credentials.
+     */
     @PostMapping("/login")
     public Customer loginCustomer(@RequestBody Customer loginRequest) {
-
-        // first ask the repository to search the database for this specific email
         Customer existingCustomer = customerRepository.findByEmail(loginRequest.getEmail());
 
-        // then check if the customer actually exists AND if the passwords match exactly
         if (existingCustomer != null && existingCustomer.getPassword().equals(loginRequest.getPassword())) {
             return existingCustomer;
         } else {
-            // EXCEPTION HANDLING
             throw new RuntimeException("Invalid email or password");
         }
     }
 
-    // UPDATE: Change a customer's profile details
+    /**
+     * [UPDATE OPERATION]
+     * PUT /api/customers/update
+     * Updates an existing customer's contact number, name, and delivery address.
+     */
     @PutMapping("/update")
     public Customer updateCustomerProfile(@RequestBody Customer updatedData) {
-
-        // Search the database for the customer using the email they typed
         Customer existingCustomer = customerRepository.findByEmail(updatedData.getEmail());
 
         if (existingCustomer != null) {
             existingCustomer.setName(updatedData.getName());
 
-            if (updatedData.getContactNumber() != null && !updatedData.getContactNumber().isEmpty()) {
+            if (updatedData.getContactNumber() != null && !updatedData.getContactNumber().trim().isEmpty()) {
                 existingCustomer.setContactNumber(updatedData.getContactNumber());
             }
-            if (updatedData.getAddress() != null && !updatedData.getAddress().isEmpty()) {
+            if (updatedData.getAddress() != null && !updatedData.getAddress().trim().isEmpty()) {
                 existingCustomer.setAddress(updatedData.getAddress());
             }
 
-            // Save the modified object back into MS SQL Server
             return customerRepository.save(existingCustomer);
         } else {
             throw new RuntimeException("Customer not found!");
         }
     }
 
-    // DELETE: Remove a customer account
+    /**
+     * [DELETE OPERATION]
+     * DELETE /api/customers/delete
+     * Deletes a customer account after password confirmation.
+     */
     @DeleteMapping("/delete")
-    public void deleteCustomerAccount(@RequestBody java.util.Map<String, String> requestData) {
-
-        // get the email AND password from the frontend Danger Zone
+    public void deleteCustomerAccount(@RequestBody Map<String, String> requestData) {
         String email = requestData.get("email");
         String password = requestData.get("password");
 
-        // Search for the customer in the database
         Customer customerToDelete = customerRepository.findByEmail(email);
 
         if (customerToDelete != null && customerToDelete.getPassword().equals(password)) {
             customerRepository.delete(customerToDelete);
         } else {
-            // Exception Handling
             throw new RuntimeException("Security Error: Invalid email or password.");
         }
     }
 
-    // Fetch the complete customer profile
+    /**
+     * [READ OPERATION]
+     * GET /api/customers/profile/{email}
+     * Fetches the complete profile details of a customer.
+     */
     @GetMapping("/profile/{email}")
     public ResponseEntity<Customer> getCustomerProfile(@PathVariable String email) {
-
-        // Ask the database to find the customer by their email
         Customer customer = customerRepository.findByEmail(email);
 
         if (customer != null) {
-            return ResponseEntity.ok(customer); // Sends the data with a 200 OK status
+            return ResponseEntity.ok(customer);
         } else {
-            return ResponseEntity.notFound().build(); // Sends a 404 Not Found status
+            return ResponseEntity.notFound().build();
         }
     }
 }

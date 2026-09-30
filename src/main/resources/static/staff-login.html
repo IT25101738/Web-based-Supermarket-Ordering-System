@@ -131,17 +131,19 @@
                 localStorage.setItem('staffToken', 'authenticated');
                 localStorage.setItem('staffRole', data.role);
                 localStorage.setItem('staffUsername', data.username);
-                if (data.role === 'Inventory Supervisor') {
+
+                // Role-based routing - each staff member only reaches THEIR panel
+                const role = data.role;
+                if (role === 'Inventory Supervisor') {
                     window.location.href = 'staff-dashboard.html';
-                }
-                else if (data.role === 'Checkout Supervisor') {
-                    window.location.href = 'checkout-dashboard.html';
-                }
-                else if (data.role === 'System Admin') {
-                    window.location.href = 'admin-dashboard.html';
-                }
-                else {
-                    alert('Login successful, but no dashboard is assigned to your role.');
+                } else if (role === 'Order Manager' || role === 'Checkout Supervisor') {
+                    window.location.href = 'order-management.html';
+                } else if (role === 'Support Manager') {
+                    window.location.href = 'complaint-management.html';
+                } else if (role === 'Store Manager' || role === 'Finance Manager' || role === 'System Admin') {
+                    window.location.href = 'management-dashboard.html';
+                } else {
+                    window.location.href = 'management-dashboard.html';
                 }
             })
             .catch(error => {
