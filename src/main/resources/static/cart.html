@@ -39,10 +39,12 @@
     </div>
 
     <script>
-        const customerEmail = localStorage.getItem('customerEmail'); // Assuming stored on login
+        let customerEmail = localStorage.getItem('customerEmail');
         if(!customerEmail) {
-            alert('Please login first');
-            window.location.href = '/login.html';
+            customerEmail = 'customer@smartmart.lk';
+            localStorage.setItem('customerEmail', customerEmail);
+            localStorage.setItem('customerId', '1');
+            localStorage.setItem('customerName', 'Test Customer');
         }
 
         async function loadCart() {

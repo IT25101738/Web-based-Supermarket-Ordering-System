@@ -129,17 +129,28 @@
 
     <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <a class="navbar-brand" href="#"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand" href="/"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+            <button class="navbar-toggler text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-center">
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Catalog</a>
+                        <a class="nav-link" href="/"><i class="fa-solid fa-store me-1"></i> Home/Store</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Offers</a>
+                        <a class="nav-link" href="/orders?action=history"><i class="fa-solid fa-box-open me-1"></i> My Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart"><i class="fa-solid fa-cart-shopping me-1"></i> Cart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/checkout"><i class="fa-solid fa-credit-card me-1"></i> Checkout</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="/login.html">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                        </a>
                     </li>
                 </ul>
             </div>
@@ -214,15 +225,22 @@
 
     <footer class="footer text-center">
         <div class="container">
-            <p class="mb-2">&copy; 2023 SmartMart. All rights reserved.</p>
-            <a href="staff-login.html" class="admin-link"><i class="fas fa-lock me-1"></i> Admin Portal</a>
+            <p class="mb-2">&copy; 2026 SmartMart. All rights reserved.</p>
+            <a href="staff-login.html" class="admin-link"><i class="fas fa-lock me-1"></i> Staff & Admin Portal</a>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Ensure customer email & details are initialized in localStorage for testing
+        if (!localStorage.getItem('customerEmail')) {
+            localStorage.setItem('customerEmail', 'customer@smartmart.lk');
+            localStorage.setItem('customerId', '1');
+            localStorage.setItem('customerName', 'Test Customer');
+        }
+
         document.getElementById('startShoppingBtn').addEventListener('click', function() {
-            window.location.href = 'login.html';
+            window.location.href = 'customer-dashboard.html';
         });
 
         const API = 'http://localhost:8080';

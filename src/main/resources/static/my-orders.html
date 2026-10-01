@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart | My Orders</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --accent-blue: #4361ee;
+            --accent-teal: #2ec4b6;
+            --bg-light: #f0f2f5;
+            --text-main: #333333;
+            --text-muted: #6c757d;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+        }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            padding: 16px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white !important;
+            letter-spacing: -0.5px;
+        }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.75) !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: white !important;
+            background: rgba(255,255,255,0.12);
+        }
+        .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 0.4rem 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.25);
+            color: #fff;
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .bell-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.8);
+            font-size: 1.15rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .bell-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        /* ── Page header ── */
+        .page-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            color: white;
+            padding: 2.5rem 0 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-header p { opacity: 0.8; margin: 0; }
+
+        /* ── Order card ── */
+        .order-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .order-card-header {
+            background: linear-gradient(135deg, #f8f9ff 0%, #eef1ff 100%);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(67,97,238,0.1);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .order-id {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--primary-dark);
+        }
+
+        .order-date {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .order-card-body { padding: 1.5rem; }
+
+        /* ── Amount ── */
+        .amount-display {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        .amount-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Info pills ── */
+        .info-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0f2f5;
+            border-radius: 20px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-pill i { color: var(--accent-blue); }
+
+        /* ── Progress tracker ── */
+        .progress-tracker {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #eee;
+        }
+
+        .progress-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 18px;
+            left: 30px;
+            right: 30px;
+            height: 3px;
+            background: #e0e3ef;
+            z-index: 0;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 18px;
+            left: 30px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+            z-index: 1;
+            transition: width 0.5s ease;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #e0e3ef;
+            color: #999;
+            border: 3px solid #e0e3ef;
+            transition: all 0.3s;
+        }
+
+        .step-circle.completed {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-teal));
+            border-color: var(--accent-teal);
+            color: #fff;
+        }
+
+        .step-circle.active {
+            background: #fff;
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(67,97,238,0.15);
+        }
+
+        .step-label {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #999;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .step-label.completed, .step-label.active { color: var(--accent-blue); font-weight: 600; }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty-state i {
+            font-size: 5rem;
+            color: #d0d5e8;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-state h4 { color: var(--primary-dark); font-weight: 600; }
+        .empty-state p { color: var(--text-muted); }
+
+        /* ── Status badges ── */
+        .badge-status {
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.78rem;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── Loading ── */
+        .loading-spinner {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive navbar */
+        @media (max-width: 768px) {
+            .page-header h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Unified Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-4 gap-1">
+                <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                <li class="nav-item"><a class="nav-link-custom active" href="my-orders.html">My Orders</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+            </ul>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge d-none" id="notifBadge">0</span>
+                </a>
+                <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ── Page header ──────────────────────────────────────────────────────── -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-box-open me-3"></i>My Orders</h1>
+        <p>Track your purchases and delivery status</p>
+    </div>
+</div>
+
+<!-- ── Main content ─────────────────────────────────────────────────────── -->
+<div class="container pb-5">
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-3">Loading your orders…</p>
+    </div>
+
+    <div id="emptyState" class="empty-state d-none">
+        <i class="fas fa-shopping-bag"></i>
+        <h4>No orders yet</h4>
+        <p class="mb-4">Looks like you haven't placed any orders. Start shopping and find great deals!</p>
+        <a href="customer-dashboard.html" class="btn btn-primary px-4 py-2 rounded-pill">
+            <i class="fas fa-store me-2"></i>Start Shopping
+        </a>
+    </div>
+
+    <div id="ordersContainer"></div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ── Auth check ────────────────────────────────────────────────────────────
+    const customerEmail = localStorage.getItem('customerEmail');
+    if (!customerEmail) {
+        window.location.href = 'login.html';
+    } else {
+        const greetingEl = document.getElementById('greetingText');
+        if (greetingEl) { greetingEl.textContent = 'Hi, ' + customerEmail.split('@')[0]; }
+    }
+
+    async function refreshCartBadge() {
+        try {
+            const res = await fetch(`http://localhost:8080/api/cart/${encodeURIComponent(customerEmail)}`);
+            if (!res.ok) return;
+            const items = await res.json();
+            const badge = document.getElementById('cartBadge');
+            if (badge) { badge.textContent = Array.isArray(items) ? items.length : 0; }
+        } catch (_) {}
+    }
+    refreshCartBadge();
+
+    async function refreshNotifBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+            if (res.ok) {
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+    refreshNotifBadge();
+
+    // ── Status badge helper ───────────────────────────────────────────────────
+    function statusBadge(status) {
+        const map = {
+            'Pending':    { cls: 'bg-warning text-dark',  icon: 'fa-clock' },
+            'Packed':     { cls: 'bg-info text-dark',     icon: 'fa-box' },
+            'Dispatched': { cls: 'bg-primary',            icon: 'fa-truck' },
+            'Delivered':  { cls: 'bg-success',            icon: 'fa-check-circle' },
+            'Cancelled':  { cls: 'bg-danger',             icon: 'fa-times-circle' }
+        };
+        const cfg = map[status] || { cls: 'bg-secondary', icon: 'fa-question' };
+        return `<span class="badge badge-status ${cfg.cls}"><i class="fas ${cfg.icon} me-1"></i>${status}</span>`;
+    }
+
+    // ── Date formatter ────────────────────────────────────────────────────────
+    function formatDate(dateStr) {
+        if (!dateStr) return 'N/A';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    // ── Progress tracker ──────────────────────────────────────────────────────
+    const STEPS = [
+        { key: 'Placed',     label: 'Order\nPlaced', icon: 'fa-receipt' },
+        { key: 'Packed',     label: 'Packed',        icon: 'fa-box' },
+        { key: 'Dispatched', label: 'Dispatched',    icon: 'fa-truck' },
+        { key: 'Delivered',  label: 'Delivered',     icon: 'fa-check-circle' }
+    ];
+
+    const STATUS_STEP = { 'Pending': 0, 'Packed': 1, 'Dispatched': 2, 'Delivered': 3 };
+
+    function buildProgressTracker(status) {
+        if (status === 'Cancelled') return '';
+        const currentStep = STATUS_STEP[status] ?? 0;
+        const fillPct = currentStep === 0 ? 0 : Math.min((currentStep / (STEPS.length - 1)) * 100, 100);
+
+        let stepsHtml = STEPS.map((s, i) => {
+            let cls = 'step-circle';
+            let labelCls = 'step-label';
+            if (i < currentStep) { cls += ' completed'; labelCls += ' completed'; }
+            else if (i === currentStep) { cls += ' active'; labelCls += ' active'; }
+            return `
+                <div class="step-item">
+                    <div class="${cls}"><i class="fas ${s.icon}"></i></div>
+                    <div class="${labelCls}">${s.label.replace('\n', '<br>')}</div>
+                </div>`;
+        }).join('');
+
+        return `
+            <div class="progress-tracker">
+                <div class="progress-steps">
+                    <div class="progress-fill" style="width: calc(${fillPct}% - 0px);"></div>
+                    ${stepsHtml}
+                </div>
+            </div>`;
+    }
+
+    // ── Render one order card ─────────────────────────────────────────────────
+    function renderCard(order) {
+        const customer = order.customer || {};
+        const deliveryIcon = order.deliveryType === 'Delivery'
+            ? '<i class="fas fa-truck info-pill-icon"></i>'
+            : '<i class="fas fa-store info-pill-icon"></i>';
+
+        const addressPill = (order.deliveryType === 'Delivery' && order.address)
+            ? `<span class="info-pill"><i class="fas fa-map-marker-alt"></i>${order.address}</span>`
+            : '';
+
+        return `
+        <div class="order-card">
+            <div class="order-card-header">
+                <div>
+                    <div class="order-id"><i class="fas fa-hashtag me-1 opacity-50"></i>Order #${order.id}</div>
+                    <div class="order-date"><i class="fas fa-calendar-alt me-1"></i>${formatDate(order.orderDate)}</div>
+                </div>
+                <div>${statusBadge(order.status)}</div>
+            </div>
+            <div class="order-card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="mb-2">
+                            <span class="info-pill">
+                                ${order.deliveryType === 'Delivery'
+                                    ? '<i class="fas fa-truck"></i>Home Delivery'
+                                    : '<i class="fas fa-store"></i>Store Pickup'}
+                            </span>
+                            ${addressPill}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="amount-label">Total Amount</div>
+                        <div class="amount-display">LKR ${order.totalAmount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                    </div>
+                </div>
+                ${buildProgressTracker(order.status)}
+            </div>
+        </div>`;
+    }
+
+    // ── Fetch & render orders ─────────────────────────────────────────────────
+    async function loadOrders() {
+        try {
+            const res = await fetch(`/api/orders/customer/${encodeURIComponent(customerEmail)}`);
+            document.getElementById('loadingSpinner').classList.add('d-none');
+
+            if (!res.ok) {
+                document.getElementById('emptyState').classList.remove('d-none');
+                return;
+            }
+
+            const orders = await res.json();
+            if (!orders || orders.length === 0) {
+                document.getElementById('emptyState').classList.remove('d-none');
+                return;
+            }
+
+            const container = document.getElementById('ordersContainer');
+            container.innerHTML = orders.map(renderCard).join('');
+        } catch (err) {
+            document.getElementById('loadingSpinner').classList.add('d-none');
+            document.getElementById('emptyState').classList.remove('d-none');
+            console.error('Failed to load orders:', err);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('customerEmail');
+        window.location.href = 'login.html';
+    }
+
+    loadOrders();
+</script>
+</body>
+</html>
+
+
