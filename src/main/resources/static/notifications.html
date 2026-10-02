@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart - Notifications</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --accent-blue: #4361ee;
+            --teal: #2ec4b6;
+            --bg-light: #f0f2f5;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            padding: 14px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 500;
+            transition: color 0.2s;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
+        .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover { background: rgba(231,29,54,0.85); color: white; border-color: transparent; }
+        .page-header {
+            background: white;
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin: 32px 0 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .page-header h2 { font-weight: 700; color: var(--primary-dark); margin: 0; }
+        .notif-item {
+            border-radius: 14px !important;
+            border: 1px solid #e9ecef !important;
+            margin-bottom: 12px;
+            transition: box-shadow 0.2s, transform 0.15s;
+            overflow: hidden;
+        }
+        .notif-item:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transform: translateY(-1px);
+        }
+        .notif-item.unread {
+            background: #eef2ff !important;
+            border-left: 4px solid var(--accent-blue) !important;
+        }
+        .notif-item.read {
+            background: #fff !important;
+            border-left: 4px solid #e9ecef !important;
+        }
+        .notif-title { font-weight: 700; font-size: 1rem; color: #1a1a2e; }
+        .notif-message { color: #495057; font-size: 0.93rem; margin: 4px 0; }
+        .notif-time { font-size: 0.8rem; color: #adb5bd; }
+        .btn-mark-read {
+            background: linear-gradient(135deg, #4361ee, #2ec4b6);
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-mark-read:hover { opacity: 0.85; color: white; }
+        .badge-unread { background: #4361ee; font-size: 0.8rem; padding: 4px 10px; border-radius: 20px; }
+        .empty-state { text-align: center; padding: 60px 24px; color: #adb5bd; }
+        .empty-state i { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-4 gap-1">
+                    <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+                </ul>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge d-none" id="notifBadge">0</span>
+                    </a>
+                    <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                    <button class="btn btn-logout btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fas fa-bell fa-2x" style="color:#4361ee;"></i>
+                <div>
+                    <h2 class="mb-0">
+                        My Notifications
+                        <span id="unreadBadge" class="badge badge-unread text-white ms-2 d-none"></span>
+                    </h2>
+                    <p class="text-muted mb-0">Stay up to date with your orders and account</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification List -->
+        <div id="notifList">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                Loading notifications...
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = 'http://localhost:8080';
+        const customerEmail = localStorage.getItem('customerEmail');
+
+        // Auth guard
+        if (!customerEmail) {
+            window.location.href = 'login.html';
+        }
+        if (document.getElementById('greetingText')) {
+            document.getElementById('greetingText').textContent = 'Hi, ' + customerEmail.split('@')[0];
+        }
+
+        async function refreshCartBadge() {
+            try {
+                const res = await fetch(`${API}/api/cart/${encodeURIComponent(customerEmail)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const badge = document.getElementById('cartBadge');
+                    if (badge) {
+                        badge.textContent = data.length || 0;
+                    }
+                }
+            } catch (e) {}
+        }
+        refreshCartBadge();
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('customerEmail');
+            window.location.href = 'index.html';
+        });
+
+        // Format date helper
+        function formatDate(dt) {
+            if (!dt) return '';
+            return new Date(dt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        // Load and render notifications
+        async function loadNotifications() {
+            const listEl = document.getElementById('notifList');
+            try {
+                const res = await fetch(`${API}/api/notifications/${encodeURIComponent(customerEmail)}`, {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const notifications = await res.json();
+
+                // Update unread badges (both header badge and navbar bell badge)
+                const isItemRead = (n) => (n.read !== undefined ? n.read : (n.isRead !== undefined ? n.isRead : false));
+                const unreadCount = notifications.filter(n => !isItemRead(n)).length;
+                const badge = document.getElementById('unreadBadge');
+                const bellBadge = document.getElementById('notifBadge');
+                if (unreadCount > 0) {
+                    badge.textContent = `${unreadCount} unread`;
+                    badge.classList.remove('d-none');
+                    if (bellBadge) {
+                        bellBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                        bellBadge.classList.remove('d-none');
+                    }
+                } else {
+                    badge.classList.add('d-none');
+                    if (bellBadge) {
+                        bellBadge.classList.add('d-none');
+                    }
+                }
+
+                if (notifications.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash" style="color:#dee2e6;"></i>
+                            <h5 class="text-muted">No notifications yet</h5>
+                            <p class="text-muted">We'll notify you about your orders and account updates here.</p>
+                        </div>`;
+                    return;
+                }
+
+                listEl.innerHTML = notifications.map(n => {
+                    const read = isItemRead(n);
+                    return `
+                    <div class="list-group-item notif-item ${read ? 'read' : 'unread'} p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="notif-title">${n.title || 'Notification'}</span>
+                                    ${!read ? '<span class="badge bg-primary" style="font-size:0.7rem;">NEW</span>' : ''}
+                                </div>
+                                <p class="notif-message mb-1">${n.message || ''}</p>
+                                <span class="notif-time"><i class="far fa-clock me-1"></i>${formatDate(n.createdAt)}</span>
+                            </div>
+                            <div class="ms-3">
+                                ${!read
+                                    ? `<button class="btn btn-mark-read" onclick="markAsRead(${n.id})"><i class="fas fa-check me-1"></i>Mark as Read</button>`
+                                    : `<span class="text-success" style="font-size:0.85rem;"><i class="fas fa-check-double me-1"></i>Read</span>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                }).join('');
+            } catch (err) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle text-danger"></i>
+                        <p class="text-danger mt-2">Failed to load notifications. Please try again.</p>
+                    </div>`;
+            }
+        }
+
+        // Mark notification as read
+        async function markAsRead(id) {
+            try {
+                await fetch(`${API}/api/notifications/${id}/read`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                loadNotifications();
+            } catch {}
+        }
+
+        // Init
+        loadNotifications();
+    </script>
+</body>
+</html>
+

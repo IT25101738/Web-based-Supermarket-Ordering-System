@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart - Customer Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --accent-blue: #4361ee;
+            --teal: #2ec4b6;
+            --bg-light: #f0f2f5;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            padding: 14px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+        }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.85) !important;
+            font-weight: 500;
+            transition: color 0.2s;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
+        .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover { background: rgba(231,29,54,0.85); color: white; border-color: transparent; }
+        .page-header {
+            background: white;
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin: 32px 0 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .page-header h2 { font-weight: 700; color: var(--primary-dark); margin: 0; }
+        .card-custom {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: none;
+            margin-bottom: 24px;
+        }
+        .card-custom .card-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            color: white;
+            border-radius: 16px 16px 0 0 !important;
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+        }
+        .form-control:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 0.2rem rgba(67,97,238,0.15); }
+        .btn-submit {
+            background: linear-gradient(135deg, #4361ee, #2ec4b6);
+            color: white;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+        .btn-submit:hover { opacity: 0.88; color: white; }
+        .table thead th { background: #f8f9fa; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: #495057; border: none; }
+        .table tbody tr { transition: background 0.15s; }
+        .table tbody tr:hover { background: #f8f9ff; }
+        .badge-status { font-size: 0.8rem; padding: 5px 10px; border-radius: 20px; font-weight: 600; }
+        .toast-container { z-index: 9999; }
+        .empty-state { text-align: center; padding: 48px 24px; color: #adb5bd; }
+        .empty-state i { font-size: 3rem; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <!-- Unified Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-4 gap-1">
+                    <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+                    <li class="nav-item"><a class="nav-link-custom active" href="complaint.html">Support</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+                </ul>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge d-none" id="notifBadge">0</span>
+                    </a>
+                    <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                    <button class="btn btn-logout btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header d-flex align-items-center gap-3">
+            <i class="fas fa-headset fa-2x" style="color:#4361ee;"></i>
+            <div>
+                <h2>Customer Support</h2>
+                <p class="text-muted mb-0">Submit and track your support requests</p>
+            </div>
+        </div>
+
+        <!-- Submit Complaint Card -->
+        <div class="card card-custom">
+            <div class="card-header">
+                <i class="fas fa-paper-plane me-2"></i>Submit a Complaint
+            </div>
+            <div class="card-body p-4">
+                <form id="complaintForm">
+                    <div class="mb-3">
+                        <label for="subjectInput" class="form-label fw-semibold">Subject</label>
+                        <input type="text" class="form-control" id="subjectInput" placeholder="e.g. Wrong item delivered" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="messageInput" class="form-label fw-semibold">Message</label>
+                        <textarea class="form-control" id="messageInput" rows="4" placeholder="Describe your issue in detail..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-submit">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Complaint
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Complaints Card -->
+        <div class="card card-custom">
+            <div class="card-header">
+                <i class="fas fa-list-alt me-2"></i>My Complaints
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Subject</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                                <th>Staff Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsTableBody">
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox d-block"></i>
+                                        Loading your complaints...
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastMsg" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold" id="toastBody"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API = 'http://localhost:8080';
+        const customerEmail = localStorage.getItem('customerEmail');
+
+        // Auth guard
+        if (!customerEmail) {
+            window.location.href = 'login.html';
+        }
+        if (document.getElementById('greetingText')) {
+            document.getElementById('greetingText').textContent = 'Hi, ' + customerEmail.split('@')[0];
+        }
+
+        async function refreshCartBadge() {
+            try {
+                const res = await fetch(`${API}/api/cart/${encodeURIComponent(customerEmail)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const badge = document.getElementById('cartBadge');
+                    if (badge) {
+                        badge.textContent = data.length || 0;
+                    }
+                }
+            } catch (e) {}
+        }
+        refreshCartBadge();
+
+        async function refreshNotifBadge() {
+            if (!customerEmail) return;
+            try {
+                const res = await fetch(`${API}/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const badge = document.getElementById('notifBadge');
+                    if (badge) {
+                        if (data.count > 0) {
+                            badge.textContent = data.count > 99 ? '99+' : data.count;
+                            badge.classList.remove('d-none');
+                        } else {
+                            badge.classList.add('d-none');
+                        }
+                    }
+                }
+            } catch (e) {}
+        }
+        refreshNotifBadge();
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('customerEmail');
+            window.location.href = 'index.html';
+        });
+
+        // Show Toast helper
+        function showToast(message, type = 'success') {
+            const toastEl = document.getElementById('toastMsg');
+            const toastBody = document.getElementById('toastBody');
+            toastEl.className = `toast align-items-center border-0 text-white bg-${type === 'success' ? 'success' : 'danger'}`;
+            toastBody.textContent = message;
+            const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
+            toast.show();
+        }
+
+        // Status badge helper
+        function statusBadge(status) {
+            const map = {
+                'OPEN': 'warning',
+                'IN_PROGRESS': 'info',
+                'RESOLVED': 'success',
+                'CLOSED': 'secondary'
+            };
+            const color = map[status] || 'secondary';
+            return `<span class="badge badge-status bg-${color}">${status.replace('_', ' ')}</span>`;
+        }
+
+        // Format date helper
+        function formatDate(dt) {
+            if (!dt) return '—';
+            return new Date(dt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        // Load complaints
+        async function loadComplaints() {
+            const tbody = document.getElementById('complaintsTableBody');
+            try {
+                const res = await fetch(`${API}/api/complaints/customer/${encodeURIComponent(customerEmail)}`, {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const complaints = await res.json();
+                if (complaints.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fas fa-check-circle d-block" style="color:#2ec4b6;"></i>No complaints found. You're all good!</div></td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = complaints.map(c => `
+                    <tr>
+                        <td class="ps-4 fw-semibold">${c.subject || ''}</td>
+                        <td>${statusBadge(c.status)}</td>
+                        <td class="text-muted" style="font-size:0.9rem;">${formatDate(c.submittedAt)}</td>
+                        <td class="text-muted" style="font-size:0.9rem;">${c.staffNotes || '<span class="text-muted fst-italic">No notes yet</span>'}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fas fa-exclamation-circle d-block text-danger"></i>Failed to load complaints.</div></td></tr>`;
+            }
+        }
+
+        // Load unread notification count for badge
+        async function loadNotifBadge() {
+            try {
+                const res = await fetch(`${API}/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (data.count > 0) {
+                    badge.textContent = data.count;
+                    badge.classList.remove('d-none');
+                }
+            } catch {}
+        }
+
+        // Submit complaint
+        document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const subject = document.getElementById('subjectInput').value.trim();
+            const message = document.getElementById('messageInput').value.trim();
+            if (!subject || !message) return;
+
+            try {
+                const res = await fetch(`${API}/api/complaints`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customerEmail, subject, message })
+                });
+                if (res.ok) {
+                    showToast('Your complaint has been submitted successfully!', 'success');
+                    document.getElementById('complaintForm').reset();
+                    loadComplaints();
+                } else {
+                    showToast('Failed to submit complaint. Please try again.', 'error');
+                }
+            } catch {
+                showToast('Network error. Please check your connection.', 'error');
+            }
+        });
+
+        // Init
+        loadComplaints();
+        loadNotifBadge();
+    </script>
+</body>
+</html>
+
