@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart Admin - Reports & Management</title>
+    <script>
+        // Redirect directly to the full unified Management Dashboard
+        window.location.replace('management-dashboard.html');
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary-dark: #1a1a2e; --accent-blue: #4361ee; --accent-teal: #2ec4b6; --sidebar-width: 240px; }
+        body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
+        .sidebar { position: fixed; top: 0; left: 0; height: 100vh; width: var(--sidebar-width); background: var(--primary-dark); z-index: 1000; display: flex; flex-direction: column; box-shadow: 4px 0 20px rgba(0,0,0,0.2); }
+        .sidebar-brand { padding: 1.5rem 1.25rem; font-size: 1.3rem; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-brand span { color: var(--accent-teal); }
+        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 0.75rem 1.25rem; color: rgba(255,255,255,0.65); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: all 0.2s; border-left: 3px solid transparent; }
+        .sidebar-link:hover { color: #fff; background: rgba(255,255,255,0.07); }
+        .sidebar-link.active { color: #fff; background: rgba(67,97,238,0.25); border-left-color: var(--accent-teal); }
+        .sidebar-link i { width: 18px; text-align: center; }
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
+        .top-navbar { background: white; padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e9ecef; }
+        .top-navbar h5 { color: #1a1a2e; margin: 0; font-weight: 600; }
+        .top-navbar .text-white { color: #1a1a2e !important; }
+        .btn-logout-nav { background: transparent; color: #e71d36; border: 1px solid #e71d36; border-radius: 8px; padding: 0.35rem 1rem; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .btn-logout-nav:hover { background: #e71d36; color: white; }
+        .top-navbar h5 { color: #fff; margin: 0; font-weight: 600; }
+        .btn-logout-nav { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 0.35rem 1rem; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .btn-logout-nav:hover { background: rgba(255,255,255,0.25); }
+
+        /* Global Sidebar CSS */
+        .wrapper { display: flex; height: 100vh; overflow: hidden; }
+        .sidebar { width: 280px; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); color: white; display: flex; flex-direction: column; transition: all 0.3s ease; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 10; flex-shrink: 0; }
+        .sidebar-brand { padding: 2rem 1.5rem; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; text-decoration: none; }
+        .sidebar-brand i { color: #4361ee; font-size: 1.8rem; }
+        .sidebar-nav { padding: 1.5rem 1rem; flex-grow: 1; }
+        .sidebar-nav .nav-link { color: rgba(255,255,255,0.7); padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 12px; font-weight: 500; transition: all 0.3s ease; text-decoration: none; font-size: 0.95rem; }
+        .sidebar-nav .nav-link:hover { color: white; background: rgba(255,255,255,0.05); transform: translateX(5px); }
+        .sidebar-nav .nav-link.active { color: white; background: #4361ee; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3); }
+        .sidebar-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .user-info { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #4361ee; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .main-content { flex-grow: 1; overflow-y: auto; background-color: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
+
+        /* Stat cards */
+        .stat-card { border-radius: 16px; padding: 1.5rem; color: #fff; position: relative; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+        .stat-card .stat-icon { font-size: 3rem; opacity: 0.2; position: absolute; right: 1rem; bottom: 0.5rem; }
+        .stat-card .stat-value { font-size: 2.2rem; font-weight: 700; }
+        .stat-card .stat-label { font-size: 0.8rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Section cards */
+        .section-card { background: #fff; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); overflow: hidden; }
+        .section-card .section-header { padding: 1rem 1.25rem; border-bottom: 1px solid #f0f2f5; display: flex; align-items: center; justify-content: space-between; }
+        .section-card .section-header h6 { margin: 0; font-weight: 700; font-size: 0.95rem; }
+
+        /* Table */
+        .table thead th { background: #f8f9ff; color: #555; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; border: none; padding: 0.75rem 1rem; }
+        .table tbody td { padding: 0.8rem 1rem; vertical-align: middle; font-size: 0.87rem; border-color: #f0f2f5; }
+
+        /* Promo list */
+        .promo-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #f0f2f5; }
+        .promo-emoji { font-size: 1.8rem; width: 48px; text-align: center; }
+        .promo-name { font-weight: 600; font-size: 0.88rem; }
+        .promo-meta { font-size: 0.75rem; color: #6c757d; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <a href="#" class="sidebar-brand">
+            <i class="fa-solid fa-basket-shopping"></i>
+            <span>SmartMart</span>
+        </a>
+        
+        <div class="sidebar-nav">
+            <a href="staff-dashboard.html" class="nav-link" data-roles="Inventory Supervisor,System Admin" id="nav-inventory">
+                <i class="fa-solid fa-boxes-stacked fa-fw"></i> Inventory Management
+            </a>
+            <a href="order-management.html" class="nav-link" data-roles="Order Manager,Checkout Supervisor,System Admin" id="nav-orders">
+                <i class="fa-solid fa-truck-fast fa-fw"></i> Order Management
+            </a>
+            <a href="complaint-management.html" class="nav-link" data-roles="Support Manager,System Admin" id="nav-support">
+                <i class="fa-solid fa-headset fa-fw"></i> Support Tickets
+            </a>
+            <a href="management-dashboard.html" class="nav-link" data-roles="Store Manager,Finance Manager,System Admin" id="nav-marketing">
+                <i class="fa-solid fa-bullhorn fa-fw"></i> Marketing & Deals
+            </a>
+            <a href="admin-dashboard.html" class="nav-link active" data-roles="System Admin" id="nav-reports">
+                <i class="fa-solid fa-chart-pie fa-fw"></i> Analytics & Reports
+            </a>
+        </div>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar" id="sidebarAvatar">
+                    <i class="fa-solid fa-user text-white"></i>
+                </div>
+                <div>
+                    <div class="fw-bold" id="sidebarGreeting">Welcome, Admin</div>
+                    <div class="small text-white-50" id="sidebarRole">System Admin</div>
+                </div>
+            </div>
+            <button class="btn btn-outline-light w-100 mt-2" onclick="logout()">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+
+<div class="main-content">
+    <div class="top-navbar">
+        <h5><i class="fas fa-chart-bar me-2"></i>Management Dashboard</h5>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white opacity-75 small" id="navUser"></span>
+            <button class="btn-logout-nav" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+        </div>
+    </div>
+
+    <div class="container-fluid p-4">
+
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                    <div class="stat-label"><i class="fas fa-dollar-sign me-1"></i>Total Revenue</div>
+                    <div class="stat-value" id="statRevenue">LKR -</div>
+                    <i class="fas fa-coins stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--accent-blue), #7048ee);">
+                    <div class="stat-label"><i class="fas fa-shopping-bag me-1"></i>Total Orders</div>
+                    <div class="stat-value" id="statOrders">-</div>
+                    <i class="fas fa-shopping-bag stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, #ffc107, #fd7e14);">
+                    <div class="stat-label"><i class="fas fa-clock me-1"></i>Pending Orders</div>
+                    <div class="stat-value" id="statPending">-</div>
+                    <i class="fas fa-clock stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-card" style="background: linear-gradient(135deg, var(--accent-teal), #1a9c8a);">
+                    <div class="stat-label"><i class="fas fa-box me-1"></i>Active Products</div>
+                    <div class="stat-value" id="statProducts">-</div>
+                    <i class="fas fa-box stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders + Active Promos -->
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h6><i class="fas fa-history me-2 text-primary"></i>Recent Orders</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                            <tbody id="recentOrdersBody"><tr><td colspan="5" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="section-card h-100">
+                    <div class="section-header">
+                        <h6><i class="fas fa-tags me-2 text-danger"></i>Active Promotions</h6>
+                        <button class="btn btn-sm btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#addDiscountModal">+ Add</button>
+                    </div>
+                    <div class="p-3" id="activePromoList"><p class="text-muted text-center py-3">Loading...</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Discounts Table -->
+        <div class="section-card">
+            <div class="section-header">
+                <h6><i class="fas fa-percentage me-2 text-warning"></i>All Promotions</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Name</th><th>Category</th><th>Original</th><th>Discount</th><th>Final Price</th><th>Valid Until</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="allDiscountsBody"><tr><td colspan="8" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Discount Modal -->
+<div class="modal fade" id="addDiscountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Add New Promotion</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form id="addDiscountForm">
+                    <div class="mb-3"><label class="form-label fw-semibold">Product Name</label><input type="text" class="form-control" id="addName" required></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label fw-semibold">Category</label><input type="text" class="form-control" id="addCategory" required></div>
+                        <div class="col-6"><label class="form-label fw-semibold">Emoji (e.g. ÃƒÂ°Ã…Â¸Ã‚ÂÃ…Â½)</label><input type="text" class="form-control" id="addEmoji" value="ÃƒÂ°Ã…Â¸Ã¢â‚¬Âº'"></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label fw-semibold">Original Price (LKR)</label><input type="number" step="0.01" class="form-control" id="addOriginalPrice" required></div>
+                        <div class="col-6"><label class="form-label fw-semibold">Discount %</label><input type="number" step="0.01" max="100" class="form-control" id="addDiscountPct" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Valid Until</label><input type="date" class="form-control" id="addValidUntil" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Description</label><textarea class="form-control" id="addDescription" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Save Promotion</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Discount Modal -->
+<div class="modal fade" id="editDiscountModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Edit Promotion</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form id="editDiscountForm">
+                    <input type="hidden" id="editId">
+                    <div class="mb-3"><label class="form-label fw-semibold">Product Name</label><input type="text" class="form-control" id="editName" required></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label fw-semibold">Category</label><input type="text" class="form-control" id="editCategory" required></div>
+                        <div class="col-6"><label class="form-label fw-semibold">Emoji</label><input type="text" class="form-control" id="editEmoji"></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label fw-semibold">Original Price</label><input type="number" step="0.01" class="form-control" id="editOriginalPrice" required></div>
+                        <div class="col-6"><label class="form-label fw-semibold">Discount %</label><input type="number" step="0.01" max="100" class="form-control" id="editDiscountPct" required></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Valid Until</label><input type="date" class="form-control" id="editValidUntil" required></div>
+                    <div class="mb-3"><label class="form-label fw-semibold">Description</label><textarea class="form-control" id="editDescription" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-warning w-100 fw-semibold">Update Promotion</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center border-0 text-white" role="alert">
+        <div class="d-flex"><div class="toast-body fw-semibold" id="toastMsg"></div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const staffToken = localStorage.getItem('staffToken');
+    const staffUsername = localStorage.getItem('staffUsername') || 'Admin';
+    if (!staffToken) window.location.href = 'staff-login.html';
+    document.getElementById('navUser').textContent = staffUsername;
+    document.getElementById('sidebarUser').textContent = staffUsername;
+
+        // Global Sidebar RBAC & Active State Setup
+    const currentRole = localStorage.getItem('staffRole') || '';
+    const sidebarUsername = localStorage.getItem('staffUsername') || 'Admin';
+    
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+        const allowedRoles = link.getAttribute('data-roles');
+        if (allowedRoles && !allowedRoles.split(',').includes(currentRole)) {
+            link.style.display = 'none';
+        }
+    });
+
+    const currentPath = window.location.pathname;
+    document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => link.classList.remove('active'));
+    if (currentPath.includes('staff-dashboard')) { const el = document.getElementById('nav-inventory'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('order-management')) { const el = document.getElementById('nav-orders'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('complaint-management')) { const el = document.getElementById('nav-support'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('management-dashboard')) { const el = document.getElementById('nav-marketing'); if(el) el.classList.add('active'); }
+    else if (currentPath.includes('admin-dashboard')) { const el = document.getElementById('nav-reports'); if(el) el.classList.add('active'); }
+
+    if(document.getElementById('sidebarGreeting')) document.getElementById('sidebarGreeting').innerText = 'Welcome, ' + sidebarUsername;
+    if(document.getElementById('sidebarRole')) document.getElementById('sidebarRole').innerText = currentRole;
+    if(document.getElementById('sidebarAvatar')) document.getElementById('sidebarAvatar').innerText = sidebarUsername.charAt(0).toUpperCase();
+
+    function logout() {
+        localStorage.removeItem('staffToken');
+        localStorage.removeItem('staffUsername');
+        localStorage.removeItem('staffRole');
+        window.location.href = 'index.html';
+    }
+
+
+    const API = 'http://localhost:8080';
+
+    const statusBadge = s => {
+        const m = { Pending:'bg-warning text-dark', Packed:'bg-info text-dark', Dispatched:'bg-primary', Delivered:'bg-success', Cancelled:'bg-danger' };
+        return `<span class="badge ${m[s]||'bg-secondary'}">${s}</span>`;
+    };
+    const fmt = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â';
+
+    async function loadSummary() {
+        const res = await fetch(`${API}/api/reports/summary`);
+        const data = await res.json();
+        document.getElementById('statRevenue').textContent = 'LKR ' + (data.totalRevenue||0).toFixed(2);
+        document.getElementById('statOrders').textContent = data.totalOrders||0;
+        document.getElementById('statPending').textContent = data.pendingOrders||0;
+        document.getElementById('statProducts').textContent = data.totalProducts||0;
+
+        const tbody = document.getElementById('recentOrdersBody');
+        if (!data.recentOrders?.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No orders yet</td></tr>'; return; }
+        tbody.innerHTML = data.recentOrders.map(o => `
+            <tr>
+                <td><strong>#${o.id}</strong></td>
+                <td>${o.customer?.email||'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â'}</td>
+                <td class="fw-semibold" style="color:var(--accent-blue)">LKR ${o.totalAmount?.toFixed(2)||'0.00'}</td>
+                <td>${statusBadge(o.status)}</td>
+                <td>${fmt(o.orderDate)}</td>
+            </tr>`).join('');
+    }
+
+    async function loadDiscounts() {
+        const res = await fetch(`${API}/api/discounts`);
+        const discounts = await res.json();
+
+        // Active promos panel
+        const active = discounts.filter(d => d.active);
+        const promoList = document.getElementById('activePromoList');
+        promoList.innerHTML = active.length ? active.map(d => `
+            <div class="promo-item">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="promo-emoji">${d.imageEmoji||'ÃƒÂ°Ã…Â¸Ã¢â‚¬Âº''}</span>
+                    <div>
+                        <div class="promo-name">${d.name}</div>
+                        <div class="promo-meta">${d.discountPercentage}% OFF Ãƒâ€šÃ‚Â· Until ${fmt(d.validUntil)}</div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" onclick="toggleDiscount(${d.id})">
+                    <i class="fas fa-toggle-on"></i>
+                </button>
+            </div>`).join('') : '<p class="text-muted text-center py-3 mb-0">No active promotions</p>';
+
+        // Full table
+        const tbody = document.getElementById('allDiscountsBody');
+        tbody.innerHTML = discounts.length ? discounts.map(d => `
+            <tr>
+                <td><strong>${d.imageEmoji||''} ${d.name}</strong></td>
+                <td><span class="badge bg-light text-dark border">${d.category||'ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â'}</span></td>
+                <td><s class="text-muted">LKR ${d.originalPrice?.toFixed(2)}</s></td>
+                <td><span class="badge bg-warning text-dark">${d.discountPercentage}%</span></td>
+                <td class="fw-bold text-danger">LKR ${d.discountedPrice?.toFixed(2)}</td>
+                <td>${fmt(d.validUntil)}</td>
+                <td><span class="badge ${d.active?'bg-success':'bg-secondary'}">${d.active?'Active':'Inactive'}</span></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary me-1" onclick="openEdit(${JSON.stringify(d).replace(/"/g,'&quot;')})"><i class="fas fa-pen"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary me-1" onclick="toggleDiscount(${d.id})"><i class="fas fa-toggle-${d.active?'on':'off'}"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteDiscount(${d.id})"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-3">No promotions yet</td></tr>';
+    }
+
+    document.getElementById('addDiscountForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const payload = { name:document.getElementById('addName').value, category:document.getElementById('addCategory').value, description:document.getElementById('addDescription').value, originalPrice:parseFloat(document.getElementById('addOriginalPrice').value), discountPercentage:parseFloat(document.getElementById('addDiscountPct').value), validUntil:document.getElementById('addValidUntil').value, imageEmoji:document.getElementById('addEmoji').value };
+        await fetch(`${API}/api/discounts`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        bootstrap.Modal.getInstance(document.getElementById('addDiscountModal')).hide();
+        e.target.reset();
+        showToast('Promotion added!', 'bg-success');
+        loadDiscounts();
+    });
+
+    function openEdit(d) {
+        document.getElementById('editId').value = d.id;
+        document.getElementById('editName').value = d.name;
+        document.getElementById('editCategory').value = d.category||'';
+        document.getElementById('editEmoji').value = d.imageEmoji||'';
+        document.getElementById('editOriginalPrice').value = d.originalPrice;
+        document.getElementById('editDiscountPct').value = d.discountPercentage;
+        document.getElementById('editValidUntil').value = d.validUntil;
+        document.getElementById('editDescription').value = d.description||'';
+        new bootstrap.Modal(document.getElementById('editDiscountModal')).show();
+    }
+
+    document.getElementById('editDiscountForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const payload = { name:document.getElementById('editName').value, category:document.getElementById('editCategory').value, description:document.getElementById('editDescription').value, originalPrice:parseFloat(document.getElementById('editOriginalPrice').value), discountPercentage:parseFloat(document.getElementById('editDiscountPct').value), validUntil:document.getElementById('editValidUntil').value, imageEmoji:document.getElementById('editEmoji').value };
+        await fetch(`${API}/api/discounts/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+        bootstrap.Modal.getInstance(document.getElementById('editDiscountModal')).hide();
+        showToast('Promotion updated!', 'bg-primary');
+        loadDiscounts();
+    });
+
+    async function toggleDiscount(id) {
+        await fetch(`${API}/api/discounts/${id}/toggle`, { method:'PATCH' });
+        loadDiscounts();
+    }
+
+    async function deleteDiscount(id) {
+        if (!confirm('Delete this promotion?')) return;
+        await fetch(`${API}/api/discounts/${id}`, { method:'DELETE' });
+        showToast('Promotion deleted', 'bg-secondary');
+        loadDiscounts();
+    }
+
+    function showToast(msg, cls) {
+        const el = document.getElementById('toast');
+        el.className = `toast align-items-center border-0 text-white ${cls}`;
+        document.getElementById('toastMsg').textContent = msg;
+        new bootstrap.Toast(el, {delay:3000}).show();
+    }
+
+    function logout() {
+        ['staffToken','staffRole','staffUsername'].forEach(k => localStorage.removeItem(k));
+        window.location.href = 'index.html';
+    }
+
+    loadSummary();
+    loadDiscounts();
+</script>
+</div>
+</body>
+</html>
+
+
+
+
+
