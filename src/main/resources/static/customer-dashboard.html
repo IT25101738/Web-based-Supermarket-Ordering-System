@@ -3,111 +3,446 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - SmartMart</title>
+    <title>Shop - SmartMart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
-        }
-        .navbar {
-            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
-            padding: 15px 0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .navbar-brand {
-            font-weight: 700;
-            color: #fff !important;
-            font-size: 1.5rem;
-        }
-        .welcome-section {
-            background: white;
-            border-radius: 15px;
-            padding: 40px;
-            margin-top: 40px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-        .greeting-icon {
-            font-size: 4rem;
-            color: #2ec4b6;
-            margin-bottom: 20px;
-        }
-        .btn-logout {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        .btn-logout:hover {
-            background: rgba(231, 29, 54, 0.9);
-            color: white;
-            border-color: transparent;
-        }
-        .catalog-placeholder {
-            margin-top: 40px;
-            padding: 50px;
-            background: white;
-            border-radius: 15px;
-            border: 2px dashed #dee2e6;
-            text-align: center;
-            color: #6c757d;
-        }
-        .catalog-placeholder i {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            color: #adb5bd;
-        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f4f6fb; }
+        .navbar { background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%); padding: 14px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+        .nav-link-custom { color: rgba(255,255,255,0.82) !important; font-weight: 500; font-size: 0.92rem; padding: 6px 12px; border-radius: 8px; transition: background 0.2s, color 0.2s; text-decoration: none; }
+        .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
+        .btn-logout { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; font-size: 0.88rem; transition: all 0.3s; }
+        .btn-logout:hover { background: rgba(220,38,38,0.85); color: white; border-color: transparent; }
+        .cart-icon-wrap, .notif-icon-wrap { position: relative; }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background: #2ec4b6; color: white; font-size: 0.65rem; font-weight: 700; border-radius: 50%; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+        .notif-badge { position: absolute; top: -8px; right: -10px; background: #ef4444; color: white; font-size: 0.65rem; font-weight: 700; border-radius: 50%; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+        .hero-section { background: white; padding: 42px 0 30px; border-bottom: 1px solid #e8ebf0; }
+        .hero-section h1 { font-weight: 700; font-size: 2rem; color: #1a1a2e; }
+        .search-wrap { position: relative; max-width: 700px; margin: 0 auto; }
+        .search-wrap input { border-radius: 50px; padding: 14px 70px 14px 22px; border: 2px solid #e0e3eb; font-size: 1rem; transition: border-color 0.2s; box-shadow: 0 4px 15px rgba(67,97,238,0.08); width: 100%; }
+        .search-wrap input:focus { border-color: #4361ee; outline: none; box-shadow: 0 0 0 4px rgba(67,97,238,0.12); }
+        .search-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%); border: none; border-radius: 50px; color: white; padding: 8px 18px; font-size: 0.9rem; cursor: pointer; transition: opacity 0.2s; }
+        .search-btn:hover { opacity: 0.88; }
+        .category-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+        .pill { padding: 6px 18px; border-radius: 50px; border: 2px solid #e0e3eb; background: white; cursor: pointer; font-size: 0.85rem; font-weight: 500; color: #555; transition: all 0.2s; }
+        .pill:hover, .pill.active { background: #4361ee; color: white; border-color: #4361ee; }
+        .product-card { background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #f0f2f5; transition: transform 0.25s, box-shadow 0.25s; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(67,97,238,0.12); }
+        .card-top { background: linear-gradient(135deg, #f8f9ff 0%, #eef0fb 100%); padding: 28px 20px 20px; text-align: center; position: relative; }
+        .category-badge { position: absolute; top: 12px; right: 12px; background: rgba(67,97,238,0.1); color: #4361ee; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 50px; }
+        .product-icon { font-size: 3.2rem; line-height: 1; }
+        .card-body-custom { padding: 18px 18px 16px; flex: 1; display: flex; flex-direction: column; }
+        .product-name { font-weight: 600; font-size: 1rem; color: #1a1a2e; margin-bottom: 6px; }
+        .product-price { font-size: 1.35rem; font-weight: 700; color: #4361ee; margin-bottom: 8px; }
+        .stock-badge { font-size: 0.75rem; font-weight: 600; padding: 3px 10px; border-radius: 50px; display: inline-block; margin-bottom: 14px; }
+        .stock-in { background: #d1fae5; color: #065f46; }
+        .stock-low { background: #fef3c7; color: #92400e; }
+        .stock-out { background: #fee2e2; color: #991b1b; }
+        .card-actions { display: flex; gap: 8px; margin-top: auto; }
+        .btn-fav { flex: 0 0 42px; height: 42px; border-radius: 50%; border: 2px solid #fee2e2; background: white; color: #ef4444; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; cursor: pointer; }
+        .btn-fav:hover, .btn-fav.favorited { background: #ef4444; color: white; border-color: #ef4444; }
+        .btn-cart { flex: 1; border-radius: 10px; font-size: 0.88rem; font-weight: 600; }
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; }
+        .toast { border-radius: 12px; min-width: 300px; }
+        #loadingSpinner { text-align: center; padding: 80px 0; }
+        #emptyState { display: none; text-align: center; padding: 80px 20px; }
+        #emptyState i { font-size: 4rem; color: #cbd5e1; margin-bottom: 16px; }
     </style>
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="#"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
-            <div class="ms-auto d-flex gap-2">
-                <a href="/cart" class="btn btn-outline-light">
-                    <i class="fas fa-shopping-cart me-2"></i>Cart
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-4 gap-1">
+                <li class="nav-item"><a class="nav-link-custom active" href="customer-dashboard.html">Shop</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+            </ul>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge d-none" id="notifBadge">0</span>
                 </a>
-                <a href="/checkout" class="btn btn-outline-light">
-                    <i class="fas fa-credit-card me-2"></i>Checkout
+                <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
                 </a>
-                <button id="logoutBtn" class="btn btn-logout">
-                    <i class="fas fa-sign-out-alt me-2"></i>Logout
-                </button>
+                <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                <button class="btn btn-logout btn-sm" id="logoutBtn"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
             </div>
         </div>
-    </nav>
+    </div>
+</nav>
 
-    <div class="container">
-        <div class="welcome-section">
-            <i class="fas fa-hand-sparkles greeting-icon"></i>
-            <h1 id="greeting" class="fw-bold mb-3">Hello, Customer</h1>
-            <p class="text-muted fs-5">Welcome back to your SmartMart dashboard. Ready to shop for fresh groceries?</p>
+<section class="hero-section">
+    <div class="container text-center">
+        <h1><i class="fas fa-leaf me-2" style="color:#2ec4b6"></i>Fresh Groceries Delivered</h1>
+        <p class="text-muted mt-1 mb-4">Discover fresh produce, pantry essentials and more</p>
+        <div class="search-wrap">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search for products...">
+            <button class="search-btn" onclick="applyFilters()"><i class="fas fa-search"></i></button>
         </div>
-
-        <div class="catalog-placeholder">
-            <i class="fas fa-store"></i>
-            <h3>Product Catalog Coming Soon</h3>
-            <p>We are currently updating our inventory with fresh products.</p>
+        <div class="category-pills mt-3" id="categoryPills">
+            <span class="pill active" data-cat="All">All</span>
+            <span class="pill" data-cat="Fruits &amp; Veg"><i class="fas fa-apple-alt me-1"></i>Fruits &amp; Veg</span>
+            <span class="pill" data-cat="Dairy"><i class="fas fa-cheese me-1"></i>Dairy</span>
+            <span class="pill" data-cat="Bakery"><i class="fas fa-bread-slice me-1"></i>Bakery</span>
+            <span class="pill" data-cat="Beverages"><i class="fas fa-mug-hot me-1"></i>Beverages</span>
+            <span class="pill" data-cat="Meat"><i class="fas fa-drumstick-bite me-1"></i>Meat</span>
+            <span class="pill" data-cat="Snacks"><i class="fas fa-cookie me-1"></i>Snacks</span>
+            <span class="pill" data-cat="Frozen"><i class="fas fa-snowflake me-1"></i>Frozen</span>
+            <span class="pill" data-cat="Other"><i class="fas fa-box-open me-1"></i>Other</span>
         </div>
     </div>
+</section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        const customerEmail = localStorage.getItem('customerEmail');
-        if (!customerEmail) {
-            window.location.href = 'login.html';
-        } else {
-            document.getElementById('greeting').innerText = 'Hello, ' + customerEmail;
+<div class="container py-4">
+
+    <!-- ADVERTISEMENT BANNER CAROUSEL -->
+    <section id="adCarouselSection" class="mb-4">
+        <div id="adCarousel" class="carousel slide rounded-3 overflow-hidden shadow-sm" data-bs-ride="carousel" data-bs-interval="4000">
+            <div class="carousel-indicators" id="adIndicators"></div>
+            <div class="carousel-inner" id="adSlides">
+                <!-- Default slide if no ads -->
+                <div class="carousel-item active" style="background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%); height: 300px;">
+                    <div class="d-flex flex-column justify-content-center align-items-center h-100 text-white text-center p-4">
+                        <h1 class="display-4 fw-bold mb-3">SmartMart</h1>
+                        <p class="lead mb-0">Fresh produce, everyday essentials, and more straight to your door.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#adCarousel" data-bs-slide="prev" id="adPrevBtn" style="display:none">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#adCarousel" data-bs-slide="next" id="adNextBtn" style="display:none">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- DISCOUNTED PRODUCTS -->
+    <section id="dealsSection" class="mb-5" style="display:none">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:#e71d36"><i class="fas fa-fire me-2"></i>Hot Deals</h4>
+                <p class="text-muted small mb-0">Limited-time offers on top products</p>
+            </div>
+        </div>
+        <div class="row g-3" id="dealsRow"></div>
+    </section>
+
+    <div id="loadingSpinner">
+        <div class="spinner-border" style="color:#4361ee;width:3rem;height:3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Loading products...</p>
+    </div>
+    <div id="emptyState">
+        <i class="fas fa-search-minus d-block"></i>
+        <h4 class="fw-semibold text-muted">No products found</h4>
+        <p class="text-muted">Try a different search term or category.</p>
+    </div>
+    <div class="row g-4" id="productGrid"></div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+        const fmtLKR = n => 'LKR ' + parseFloat(n || 0).toFixed(2);
+const customerEmail = localStorage.getItem('customerEmail');
+if (!customerEmail) { window.location.href = 'login.html'; }
+document.getElementById('greetingText').textContent = 'Hi, ' + customerEmail.split('@')[0];
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('customerEmail');
+    window.location.href = 'index.html';
+});
+
+let allProducts = [];
+let favoriteIds = new Set();
+let activeCategory = 'All';
+
+const categoryIcons = {
+    'Fruits & Veg':  '<i class="fas fa-apple-alt" style="color:#22c55e"></i>',
+    'Dairy':         '<i class="fas fa-cheese" style="color:#f59e0b"></i>',
+    'Bakery':        '<i class="fas fa-bread-slice" style="color:#d97706"></i>',
+    'Beverages':     '<i class="fas fa-mug-hot" style="color:#4361ee"></i>',
+    'Meat':          '<i class="fas fa-drumstick-bite" style="color:#ef4444"></i>',
+    'Snacks':        '<i class="fas fa-cookie" style="color:#f97316"></i>',
+    'Frozen':        '<i class="fas fa-snowflake" style="color:#2ec4b6"></i>',
+    'Other':         '<i class="fas fa-box-open" style="color:#8b5cf6"></i>',
+};
+function getIcon(cat) { return categoryIcons[cat] || '<i class="fas fa-tag" style="color:#6b7280"></i>'; }
+
+function stockBadge(qty) {
+    if (qty === 0) return '<span class="stock-badge stock-out"><i class="fas fa-times-circle me-1"></i>Out of Stock</span>';
+    if (qty <= 5)  return '<span class="stock-badge stock-low"><i class="fas fa-exclamation-circle me-1"></i>Low Stock</span>';
+    return '<span class="stock-badge stock-in"><i class="fas fa-check-circle me-1"></i>In Stock</span>';
+}
+
+function escStr(s) { return (s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+function renderProducts(products) {
+    const grid = document.getElementById('productGrid');
+    const empty = document.getElementById('emptyState');
+    grid.innerHTML = '';
+    if (products.length === 0) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    products.forEach(p => {
+        const isFav = favoriteIds.has(p.id);
+        const outOfStock = p.stockQty === 0;
+
+        let unitLabel = '';
+        if (p.unitType === 'PER_KG') unitLabel = ' / kg';
+        else if (p.unitType === 'PER_100G') unitLabel = ' / 100g';
+        else if (p.unitType === 'PER_UNIT') unitLabel = ' / unit';
+
+        const mediaDisplay = (p.imageUrl && p.imageUrl.trim() !== '')
+            ? `<img src="${p.imageUrl}" alt="${escStr(p.name)}" style="height: 120px; max-width: 100%; object-fit: contain; border-radius: 8px;">`
+            : `<div class="product-icon">${getIcon(p.category)}</div>`;
+
+        const col = document.createElement('div');
+        col.className = 'col-md-4 col-sm-6';
+        col.innerHTML = `
+        <div class="product-card" id="pc-${p.id}">
+            <div class="card-top d-flex align-items-center justify-content-center" style="min-height: 140px;">
+                <span class="category-badge">${p.category || 'Other'}</span>
+                ${mediaDisplay}
+            </div>
+            <div class="card-body-custom">
+                <div class="product-name">${p.name}</div>
+                <div class="product-price">LKR ${p.price.toFixed(2)}<span style="font-size:0.75rem; color:#6b7280; font-weight:normal;">${unitLabel}</span></div>
+                ${stockBadge(p.stockQty)}
+                <div class="card-actions">
+                    <button class="btn-fav ${isFav ? 'favorited' : ''}" id="fav-btn-${p.id}"
+                            onclick="toggleFavorite(${p.id}, '${escStr(p.name)}', '${escStr(p.category)}', ${p.price})"
+                            title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}">
+                        <i class="${isFav ? 'fas' : 'far'} fa-heart"></i>
+                    </button>
+                    <button class="btn btn-primary btn-cart" onclick="addToCart(${p.id})" ${outOfStock ? 'disabled' : ''}>
+                        <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>`;
+        grid.appendChild(col);
+    });
+}
+
+function applyFilters() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    let filtered = allProducts;
+    if (activeCategory !== 'All') {
+        filtered = filtered.filter(p => (p.category || '').toLowerCase() === activeCategory.toLowerCase());
+    }
+    if (q) { filtered = filtered.filter(p => p.name.toLowerCase().includes(q)); }
+    renderProducts(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('categoryPills').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeCategory = pill.dataset.cat;
+    applyFilters();
+});
+
+function showToast(msg, type = 'success') {
+    const id = 'toast-' + Date.now();
+    const icon = type === 'success' ? 'fa-check-circle text-success' : 'fa-exclamation-circle text-danger';
+    document.getElementById('toastContainer').insertAdjacentHTML('beforeend',
+        `<div id="${id}" class="toast align-items-center border-0 shadow" role="alert">
+            <div class="d-flex">
+                <div class="toast-body"><i class="fas ${icon} me-2"></i>${msg}</div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>`);
+    const el = document.getElementById(id);
+    const t = new bootstrap.Toast(el, { delay: 3000 });
+    t.show();
+    el.addEventListener('hidden.bs.toast', () => el.remove());
+}
+
+async function refreshCartBadge() {
+    try {
+        const res = await fetch(`http://localhost:8080/api/cart/${encodeURIComponent(customerEmail)}`);
+        if (!res.ok) return;
+        const items = await res.json();
+        document.getElementById('cartBadge').textContent = Array.isArray(items) ? items.length : 0;
+    } catch (_) {}
+}
+
+async function refreshNotifBadge() {
+    if (!customerEmail) return;
+    try {
+        const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+        if (res.ok) {
+            const data = await res.json();
+            const badge = document.getElementById('notifBadge');
+            if (badge) {
+                if (data.count > 0) {
+                    badge.textContent = data.count > 99 ? '99+' : data.count;
+                    badge.classList.remove('d-none');
+                } else {
+                    badge.classList.add('d-none');
+                }
+            }
         }
-        document.getElementById('logoutBtn').addEventListener('click', function() {
-            localStorage.removeItem('customerEmail');
-            window.location.href = 'index.html';
+    } catch (_) {}
+}
+refreshNotifBadge();
+
+async function addToCart(productId) {
+    try {
+        const res = await fetch('http://localhost:8080/api/cart/add', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ customerEmail, productId, quantity: 1 })
         });
-    </script>
+        if (res.ok) { showToast('Added to cart!', 'success'); refreshCartBadge(); }
+        else { const msg = await res.text(); showToast(msg || 'Could not add to cart.', 'error'); }
+    } catch (_) { showToast('Network error. Please try again.', 'error'); }
+}
+
+async function toggleFavorite(productId, productName, productCategory, productPrice) {
+    const btn = document.getElementById(`fav-btn-${productId}`);
+    const isFav = favoriteIds.has(productId);
+    if (isFav) {
+        try {
+            const res = await fetch(`http://localhost:8080/api/favorites/${encodeURIComponent(customerEmail)}/${productId}`, { method: 'DELETE' });
+            if (res.ok) {
+                favoriteIds.delete(productId);
+                btn.classList.remove('favorited');
+                btn.innerHTML = '<i class="far fa-heart"></i>';
+                btn.title = 'Add to Favorites';
+                showToast('Removed from favorites.', 'success');
+            } else { showToast('Could not remove favorite.', 'error'); }
+        } catch (_) { showToast('Network error.', 'error'); }
+    } else {
+        try {
+            const res = await fetch('http://localhost:8080/api/favorites', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ customerEmail, productId, productName, productCategory, productPrice })
+            });
+            if (res.ok || res.status === 201) {
+                favoriteIds.add(productId);
+                btn.classList.add('favorited');
+                btn.innerHTML = '<i class="fas fa-heart"></i>';
+                btn.title = 'Remove from Favorites';
+                showToast(`${productName} added to favorites!`, 'success');
+            } else if (res.status === 409) {
+                showToast('Already in your favorites!', 'error');
+            } else { showToast('Could not add to favorites.', 'error'); }
+        } catch (_) { showToast('Network error.', 'error'); }
+    }
+}
+
+(async () => {
+    try {
+        const [favRes, prodRes] = await Promise.all([
+            fetch(`http://localhost:8080/api/favorites/${encodeURIComponent(customerEmail)}`),
+            fetch('http://localhost:8080/api/inventory')
+        ]);
+        if (favRes.ok) { const favs = await favRes.json(); favs.forEach(f => favoriteIds.add(f.productId)); }
+        if (!prodRes.ok) throw new Error('Failed to load products');
+        allProducts = await prodRes.json();
+    } catch (err) { console.error(err); }
+    finally {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        renderProducts(allProducts);
+        refreshCartBadge();
+        loadAdCarousel();
+        loadHotDeals();
+    }
+})();
+
+        
+        
+async function loadAdCarousel() {
+    try {
+        const res = await fetch('http://localhost:8080/api/advertisements/active');
+        if (!res.ok) return;
+        const ads = await res.json();
+        if (!ads.length) return;
+
+        const indicators = document.getElementById('adIndicators');
+        const slides = document.getElementById('adSlides');
+        const prevBtn = document.getElementById('adPrevBtn');
+        const nextBtn = document.getElementById('adNextBtn');
+        if (prevBtn) prevBtn.style.display = 'flex';
+        if (nextBtn) nextBtn.style.display = 'flex';
+
+        indicators.innerHTML = ads.map((_, i) =>
+            '<button type="button" data-bs-target="#adCarousel" data-bs-slide-to="' + i + '" ' + (i === 0 ? 'class="active"' : '') + '></button>'
+        ).join('');
+
+        slides.innerHTML = ads.map((ad, i) =>
+            '<div class="carousel-item ' + (i === 0 ? 'active' : '') + '">' +
+                '<img src="' + ad.imageUrl + '" class="d-block w-100" style="height:300px; object-fit:cover;" alt="' + (ad.title || 'Ad') + '">' +
+            '</div>'
+        ).join('');
+
+        new bootstrap.Carousel(document.getElementById('adCarousel'), { interval: 4000, ride: 'carousel' });
+    } catch (e) {
+        console.error('Ad carousel load failed', e);
+    }
+}
+
+async function loadHotDeals() {
+    try {
+        const res = await fetch('http://localhost:8080/api/discounts/active');
+        if (!res.ok) return;
+        const deals = await res.json();
+        if (!deals.length) return;
+
+        const section = document.getElementById('dealsSection');
+        if (section) section.style.display = 'block';
+        const dealsRow = document.getElementById('dealsRow');
+        if (!dealsRow) return;
+
+        dealsRow.innerHTML = deals.map(d => {
+            const p = allProducts.find(item => item.id === d.productId) || {};
+            const origPrice = 'LKR ' + parseFloat(d.originalPrice || p.price || 0).toFixed(2);
+            const discPrice = 'LKR ' + parseFloat(d.discountedPrice || 0).toFixed(2);
+            const img = p.imageUrl || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(d.name || 'Product');
+            return '<div class="col-sm-6 col-md-4 col-lg-3">' +
+                '<div class="card h-100 border-0 shadow-sm" style="border-radius: 12px; overflow: hidden; position: relative;">' +
+                    '<div style="position:absolute; top:10px; right:10px; background:#e71d36; color:white; padding:4px 10px; border-radius:20px; font-size:0.8rem; font-weight:bold; z-index:2;">-' + Math.round(d.discountPercentage) + '%</div>' +
+                    '<img src="' + img + '" class="card-img-top" style="height:160px; object-fit:cover;" alt="' + (d.name || 'Product') + '">' +
+                    '<div class="card-body p-3">' +
+                        '<h6 class="card-title fw-bold mb-1 text-truncate">' + (d.name || p.name || 'Product') + '</h6>' +
+                        '<p class="text-muted small mb-2">' + (d.category || p.category || 'Other') + '</p>' +
+                        '<div class="d-flex align-items-center mb-3">' +
+                            '<span class="text-danger fw-bold fs-5 me-2">' + discPrice + '</span>' +
+                            '<span class="text-muted text-decoration-line-through small">' + origPrice + '</span>' +
+                        '</div>' +
+                        '<button class="btn btn-primary w-100 fw-semibold py-2" onclick="addToCart(' + (d.productId || p.id) + ')">' +
+                            '<i class="fas fa-cart-plus me-2"></i>Add to Cart' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    } catch (e) {
+        console.error('Deals load failed', e);
+    }
+}
+</script>
 </body>
 </html>
+
+
+
