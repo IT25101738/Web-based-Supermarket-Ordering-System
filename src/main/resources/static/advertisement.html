@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart - Hot Deals & Offers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --accent-blue: #4361ee; --accent-teal: #2ec4b6; }
+        body { font-family: 'Inter', sans-serif; background: #f8f9fa; }
+
+        /* Unified Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            padding: 16px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white !important;
+            letter-spacing: -0.5px;
+        }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.75) !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            padding: 8px 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: white !important;
+            background: rgba(255,255,255,0.12);
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: white;
+        }
+        .cart-icon-wrap, .notif-icon-wrap {
+            position: relative;
+            cursor: pointer;
+        }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 40%, #922b21 100%);
+            padding: 4.5rem 0 3rem;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner h1 { font-size: 2.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .hero-banner p { font-size: 1.15rem; opacity: 0.9; margin-bottom: 1.5rem; }
+        .hero-badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 0.4rem 1.2rem; font-size: 0.9rem; font-weight: 500; }
+
+        /* Deal cards */
+        .deals-section { padding: 3rem 0 5rem; }
+        .deal-card {
+            background: #fff; border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            overflow: hidden; transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%; display: flex; flex-direction: column;
+        }
+        .deal-card:hover { transform: translateY(-8px); box-shadow: 0 20px 45px rgba(0,0,0,0.14); }
+        .deal-ribbon {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white; font-weight: 800; font-size: 0.95rem;
+            padding: 0.4rem 1rem; display: inline-block; border-radius: 0 0 10px 0;
+            position: absolute; top: 0; left: 0;
+        }
+        .deal-card-top { position: relative; padding: 3rem 1.5rem 1.5rem; text-align: center; background: linear-gradient(180deg, #fff5f5 0%, #fff 100%); }
+        .deal-emoji { font-size: 4.5rem; line-height: 1; display: block; margin-bottom: 0.5rem; }
+        .deal-card-body { padding: 1rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+        .deal-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; color: #1a1a2e; }
+        .deal-category { font-size: 0.78rem; color: #6c757d; margin-bottom: 1rem; }
+        .price-section { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .price-original { font-size: 0.95rem; color: #aaa; text-decoration: line-through; }
+        .price-discounted { font-size: 1.5rem; font-weight: 800; color: #e74c3c; }
+        .valid-until { font-size: 0.75rem; color: #6c757d; margin-bottom: 1rem; }
+        .btn-shop { background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 1.5rem; font-weight: 600; width: 100%; transition: all 0.2s; margin-top: auto; }
+        .btn-shop:hover { background: linear-gradient(135deg, #c0392b, #922b21); color: #fff; transform: translateY(-1px); }
+
+        /* Empty state */
+        .empty-state { text-align: center; padding: 5rem 2rem; }
+        .empty-state i { font-size: 4rem; color: #ccc; margin-bottom: 1.5rem; }
+
+        /* Footer */
+        footer { background: linear-gradient(135deg, #1a1a2e 0%, #0f0f1c 100%); color: rgba(255,255,255,0.6); padding: 2rem 0; text-align: center; }
+    </style>
+</head>
+<body>
+
+<!-- Unified Customer Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-4 gap-1">
+                <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+                <li class="nav-item"><a class="nav-link-custom active" href="advertisement.html">Deals</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+            </ul>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge d-none" id="notifBadge">0</span>
+                </a>
+                <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+    <div class="container">
+        <h1><i class="fas fa-fire me-2 text-warning"></i>Hot Deals & Special Offers</h1>
+        <p>Limited time discounts on your favourite products</p>
+        <span class="hero-badge"><i class="fas fa-clock me-2"></i>Updated daily - don't miss out!</span>
+    </div>
+</div>
+
+<!-- Deals Grid -->
+<section class="deals-section">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h2 class="fw-bold mb-0">Today's Deals</h2>
+            <span class="badge bg-danger rounded-pill px-3 py-2" id="dealCount">Loading...</span>
+        </div>
+        <div class="row g-4" id="dealsGrid">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p class="mb-1">&copy; 2026 SmartMart. All rights reserved.</p>
+        <small><a href="staff-login.html" class="text-white-50 text-decoration-none">Admin Portal</a></small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const customerEmail = localStorage.getItem('customerEmail');
+    if (!customerEmail) {
+        window.location.href = 'login.html';
+    } else {
+        document.getElementById('greetingText').textContent = 'Hi, ' + customerEmail.split('@')[0];
+    }
+
+    function logout() {
+        localStorage.removeItem('customerEmail');
+        window.location.href = 'index.html';
+    }
+
+    async function refreshCartBadge() {
+        try {
+            const res = await fetch(`http://localhost:8080/api/cart/${encodeURIComponent(customerEmail)}`);
+            if (!res.ok) return;
+            const items = await res.json();
+            document.getElementById('cartBadge').textContent = Array.isArray(items) ? items.length : 0;
+        } catch (_) {}
+    }
+
+    async function refreshNotifBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+            if (res.ok) {
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+    refreshNotifBadge();
+
+    function formatDate(d) {
+        if (!d) return '';
+        return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    async function loadDeals() {
+        const grid = document.getElementById('dealsGrid');
+        try {
+            const res = await fetch('http://localhost:8080/api/discounts/active');
+            const deals = await res.json();
+
+            document.getElementById('dealCount').textContent = `${deals.length} deals available`;
+
+            if (!deals.length) {
+                grid.innerHTML = `
+                    <div class="col-12 empty-state">
+                        <i class="fas fa-tag"></i>
+                        <h4 class="text-muted">No active deals right now</h4>
+                        <p class="text-muted">Check back soon - new offers are added daily!</p>
+                        <a href="customer-dashboard.html" class="btn btn-primary rounded-pill px-4">Browse All Products</a>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = deals.map(deal => `
+                <div class="col-md-4 col-sm-6">
+                    <div class="deal-card">
+                        <div class="deal-card-top">
+                            <span class="deal-ribbon">${Math.round(deal.discountPercentage)}% OFF</span>
+                            <span class="deal-emoji">${deal.imageEmoji || '🛒'}</span>
+                        </div>
+                        <div class="deal-card-body">
+                            <div class="deal-name">${deal.name}</div>
+                            <div class="deal-category"><i class="fas fa-tag me-1"></i>${deal.category || 'General'}</div>
+                            <div class="price-section">
+                                <span class="price-original">LKR ${deal.originalPrice.toFixed(2)}</span>
+                                <span class="price-discounted">LKR ${deal.discountedPrice.toFixed(2)}</span>
+                            </div>
+                            <div class="valid-until"><i class="fas fa-calendar-alt me-1"></i>Valid until ${formatDate(deal.validUntil)}</div>
+                            <button class="btn-shop" onclick="window.location.href='customer-dashboard.html'">
+                                <i class="fas fa-shopping-cart me-2"></i>Shop Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            grid.innerHTML = '<div class="col-12 empty-state"><i class="fas fa-exclamation-triangle"></i><h4 class="text-muted">Could not load deals</h4><p class="text-muted">Make sure the server is running.</p></div>';
+        }
+    }
+
+    refreshCartBadge();
+    loadDeals();
+</script>
+</body>
+</html>
