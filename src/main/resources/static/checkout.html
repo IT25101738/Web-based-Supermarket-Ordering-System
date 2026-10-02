@@ -1,233 +1,690 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout - SmartMart</title>
-    <!-- Google Fonts & Bootstrap 5 -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-dark: #1a1a2e;
-            --primary-blue: #4361ee;
-            --accent-teal: #2ec4b6;
-            --bg-light: #f8f9fa;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-light);
-            color: #2b2d42;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .navbar {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
-            padding: 14px 0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .navbar-brand {
-            font-weight: 700;
-            color: #fff !important;
-            font-size: 1.45rem;
-        }
-        .nav-link {
-            color: rgba(255,255,255,0.9) !important;
-            font-weight: 500;
-            margin-right: 15px;
-        }
-        .checkout-card {
-            background: white;
-            border-radius: 16px;
-            padding: 35px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-            border: none;
-            max-width: 650px;
-            margin: 30px auto;
-        }
-        .form-label {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #495057;
-            margin-bottom: 6px;
-        }
-        .form-control, .form-select {
-            border-radius: 10px;
-            padding: 10px 14px;
-            border: 1px solid #dee2e6;
-        }
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.2);
-        }
-        .btn-place-order {
-            background: linear-gradient(45deg, var(--primary-blue), var(--accent-teal));
-            border: none;
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: white;
-            width: 100%;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
-        }
-        .btn-place-order:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
-            color: white;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMart - Checkout</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #f4f6fb; min-height: 100vh; }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      padding: 14px 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+    .nav-link-custom {
+      color: rgba(255,255,255,0.85) !important;
+      font-weight: 500;
+      transition: color 0.2s;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
+    .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+    .cart-badge, .notif-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 50%;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    .btn-logout:hover { background: rgba(231,29,54,0.85); color: white; border-color: transparent; }
+
+    /* Page header */
+    .page-header { padding: 2.5rem 0 1.5rem; }
+    .page-header h2 { font-weight: 700; color: #1a1a2e; font-size: 1.8rem; }
+
+    /* Section cards */
+    .section-card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.05);
+      background: #fff;
+      margin-bottom: 1.4rem;
+    }
+    .section-card .card-header {
+      background: transparent;
+      border-bottom: 2px solid #f0f0f5;
+      padding: 1.1rem 1.4rem;
+      border-radius: 15px 15px 0 0 !important;
+    }
+    .section-card .card-header h6 {
+      font-weight: 700; font-size: 1rem; color: #1a1a2e; margin: 0;
+    }
+
+    /* Delivery option cards */
+    .delivery-option {
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      user-select: none;
+    }
+    .delivery-option:hover { border-color: #4361ee; background: #f7f8ff; }
+    .delivery-option.selected {
+      border-color: #4361ee;
+      background: #eef1fd;
+    }
+    .delivery-option input[type="radio"] { display: none; }
+    .delivery-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #eef1fd, #dce3fb);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .delivery-icon i { color: #4361ee; font-size: 1.1rem; }
+
+    /* Address field transition */
+    #addressWrapper {
+      overflow: hidden;
+      transition: max-height .35s ease, opacity .35s ease;
+      max-height: 0;
+      opacity: 0;
+    }
+    #addressWrapper.show {
+      max-height: 200px;
+      opacity: 1;
+    }
+
+    /* File upload area */
+    .upload-area {
+      border: 2.5px dashed #c5cae9;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      background: #fafbff;
+      position: relative;
+    }
+    .upload-area:hover { border-color: #4361ee; background: #f0f3ff; }
+    .upload-area.has-file { border-color: #2ec4b6; background: #f0fcfb; }
+    .upload-area input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 2.2rem; color: #c5cae9; margin-bottom: .6rem; }
+    .upload-area.has-file .upload-icon { color: #2ec4b6; }
+
+    /* Payment info banner */
+    .payment-info {
+      background: linear-gradient(90deg, #eef1fd, #e8f8f7);
+      border-left: 4px solid #4361ee;
+      border-radius: 8px;
+      padding: .85rem 1rem;
+      font-size: .88rem;
+      color: #3a3a5c;
+    }
+
+    /* Summary card */
+    .summary-card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.07);
+      background: #fff;
+      position: sticky;
+      top: 90px;
+    }
+    .summary-card .card-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      border-radius: 15px 15px 0 0 !important;
+      padding: 1.1rem 1.4rem;
+    }
+    .summary-card .card-header h5 { color: #fff; font-weight: 700; margin: 0; }
+
+    .summary-item { display: flex; justify-content: space-between; font-size: .88rem; color: #555; }
+    .summary-divider { border-top: 2px dashed #e9ecef; margin: .8rem 0; }
+    .grand-total-wrap { font-size: 1.3rem; font-weight: 700; color: #4361ee; }
+
+    /* Secure badge */
+    .secure-badge {
+      background: linear-gradient(90deg, #eef8f7, #e8f3ff);
+      border-radius: 20px;
+      font-size: .8rem;
+      color: #2ec4b6;
+      padding: .4rem .9rem;
+      display: inline-flex; align-items: center; gap: .4rem;
+    }
+
+    /* Place order button */
+    .btn-place-order {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      color: #fff; border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: .8rem;
+      width: 100%;
+      transition: opacity .2s, transform .2s;
+    }
+    .btn-place-order:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+    .btn-place-order:disabled { opacity: .6; transform: none; }
+
+    /* Toast */
+    .toast-container { z-index: 9999; }
+
+    /* Success modal */
+    .modal-success-icon { font-size: 3.5rem; color: #2ec4b6; }
+  </style>
 </head>
 <body>
 
-    <!-- Header Navigation -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="/"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
-            <div class="ms-auto d-flex gap-2 align-items-center">
-                <a href="/customer-dashboard.html" class="nav-link"><i class="fas fa-house me-1"></i> Dashboard</a>
-                <a href="/orders?action=history" class="nav-link"><i class="fas fa-box-open me-1"></i> My Orders</a>
-                <a href="/cart" class="nav-link"><i class="fas fa-shopping-cart me-1"></i> Cart</a>
-            </div>
+<!-- Unified Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-4 gap-1">
+        <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+      </ul>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+          <i class="fas fa-bell"></i>
+          <span class="notif-badge d-none" id="notifBadge">0</span>
+        </a>
+        <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+        <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+        <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== TOAST ===== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast align-items-center text-white border-0 bg-danger" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastMsg">Error</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUCCESS MODAL ===== -->
+<div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-body text-center py-5 px-4">
+        <div class="modal-success-icon mb-3"><i class="fas fa-check-circle"></i></div>
+        <h4 class="fw-bold text-dark mb-2">Order Placed!</h4>
+        <p class="text-muted mb-1">Your order has been successfully placed.</p>
+        <div class="badge bg-light text-dark fs-6 px-3 py-2 rounded-pill mb-3">
+          Order ID: <span id="orderIdDisplay" class="fw-bold text-primary"></span>
         </div>
-    </nav>
+        <p class="text-muted small">Redirecting to My Orders in <span id="countdown">3</span> secondsâ€¦</p>
+      </div>
+    </div>
+  </div>
+</div>
 
-    <!-- Main Container -->
-    <div class="container my-auto">
-        <div class="checkout-card">
-            <div class="text-center mb-4">
-                <i class="fas fa-credit-card text-primary fa-3x mb-2"></i>
-                <h3 class="fw-bold">Secure Checkout</h3>
-                <p class="text-muted small mb-0">Confirm your delivery preference and complete your order.</p>
+<!-- ===== MAIN ===== -->
+<div class="container">
+  <div class="page-header">
+    <h2><i class="fas fa-credit-card me-2" style="color:#4361ee"></i>Checkout</h2>
+    <p class="text-muted mb-0">Complete your order below</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Checkout Form -->
+    <div class="col-lg-7">
+      <form id="checkoutForm" novalidate>
+
+        <!-- Section 1: Delivery Options -->
+        <div class="section-card card">
+          <div class="card-header">
+            <h6><i class="fas fa-truck me-2" style="color:#4361ee"></i>Delivery Options</h6>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="delivery-option d-flex align-items-center gap-3 selected" id="opt-home" onclick="selectDelivery('home')">
+                  <input type="radio" name="deliveryType" value="home" checked />
+                  <div class="delivery-icon"><i class="fas fa-home"></i></div>
+                  <div>
+                    <div class="fw-semibold text-dark">Home Delivery</div>
+                    <div class="text-muted small">+$3.00 delivery fee</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-sm-6">
+                <label class="delivery-option d-flex align-items-center gap-3" id="opt-pickup" onclick="selectDelivery('pickup')">
+                  <input type="radio" name="deliveryType" value="pickup" />
+                  <div class="delivery-icon"><i class="fas fa-store"></i></div>
+                  <div>
+                    <div class="fw-semibold text-dark">Store Pickup</div>
+                    <div class="text-muted small">Free â€¢ Ready in 2h</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div id="addressWrapper">
+              <label class="form-label fw-semibold text-dark mt-2">Delivery Address <span class="text-danger">*</span></label>
+              <!-- Existing address option -->
+              <div id="savedAddressSection" class="mb-2">
+                <div class="form-check mb-1">
+                  <input class="form-check-input" type="radio" name="addrChoice" id="addrSaved" value="saved" checked onchange="toggleAddressMode()">
+                  <label class="form-check-label small fw-semibold" for="addrSaved">Use my saved address</label>
+                </div>
+                <div id="savedAddressDisplay" class="ps-4 text-muted small fst-italic mb-2">Loading...</div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="addrChoice" id="addrNew" value="new" onchange="toggleAddressMode()">
+                  <label class="form-check-label small fw-semibold" for="addrNew">Enter a different address</label>
+                </div>
+              </div>
+              <textarea id="addressField" class="form-control rounded-3 d-none" rows="3"
+                placeholder="Enter your full delivery addressâ€¦" style="resize:none; border:1.5px solid #dee2e6"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Payment -->
+        <div class="section-card card">
+          <div class="card-header">
+            <h6><i class="fas fa-money-bill-wave me-2" style="color:#4361ee"></i>Payment Method</h6>
+          </div>
+          <div class="card-body p-4">
+
+            <!-- Payment method options (dynamic based on delivery type) -->
+            <div class="row g-3 mb-3" id="paymentOptions">
+              <!-- injected by JS -->
             </div>
 
-            <div id="checkoutAlert" class="alert alert-danger d-none rounded-3" role="alert"></div>
+            <!-- Bank Transfer Receipt (shown only for Bank Transfer) -->
+            <div id="receiptSection">
+              <div class="payment-info mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Bank Transfer.</strong> Please upload your transfer receipt to confirm payment.
+              </div>
+              <label class="form-label fw-semibold text-dark">Upload Receipt</label>
+              <div class="upload-area" id="uploadArea" onclick="document.getElementById('receiptInput').click()">
+                <input type="file" id="receiptInput" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFile(event)" />
+                <div class="upload-icon" id="uploadIcon"><i class="fas fa-cloud-upload-alt"></i></div>
+                <div id="uploadLabel" class="fw-semibold text-muted">Click to upload or drag & drop</div>
+                <div class="text-muted small mt-1" id="uploadSub">PDF, JPG, PNG accepted</div>
+              </div>
+            </div>
 
-            <form id="checkoutForm" onsubmit="submitCheckout(event)">
-                <div class="mb-3">
-                    <label class="form-label"><i class="fas fa-truck-ramp-box text-primary me-2"></i>Fulfillment Method</label>
-                    <select id="deliveryType" class="form-select" onchange="toggleAddress()" required>
-                        <option value="Home Delivery">Home Delivery</option>
-                        <option value="Store Pickup">Store Pickup</option>
-                    </select>
-                </div>
+            <!-- COD notice -->
+            <div id="codSection" class="d-none">
+              <div class="alert alert-warning d-flex align-items-center gap-2 mb-0">
+                <i class="fas fa-truck"></i>
+                <span><strong>Cash on Delivery.</strong> Pay with cash when your order arrives at your door.</span>
+              </div>
+            </div>
 
-                <div class="mb-3" id="addressGroup">
-                    <label class="form-label"><i class="fas fa-map-location-dot text-primary me-2"></i>Delivery Address</label>
-                    <input type="text" id="address" class="form-control" placeholder="Enter your full street address" value="No. 42, Galle Road, Colombo 03">
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label"><i class="fas fa-phone text-primary me-2"></i>Contact Phone</label>
-                    <input type="text" id="phone" class="form-control" placeholder="0771234567" value="0771234567">
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label"><i class="fas fa-file-invoice text-primary me-2"></i>Payment Receipt <span class="text-muted fw-normal">(Optional for online demo)</span></label>
-                    <input type="file" id="receipt" class="form-control">
-                    <small class="text-muted">Upload bank transfer slip if available.</small>
-                </div>
-
-                <button type="submit" id="submitBtn" class="btn btn-place-order">
-                    <i class="fas fa-circle-check me-2"></i>Place Order Now
-                </button>
-            </form>
+            <!-- Cash at Store notice -->
+            <div id="casSection" class="d-none">
+              <div class="alert alert-info d-flex align-items-center gap-2 mb-0">
+                <i class="fas fa-store"></i>
+                <span><strong>Cash at Store.</strong> Pay when you collect your order from our store.</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <!-- Place Order -->
+        <button type="submit" class="btn-place-order btn" id="placeOrderBtn">
+          <i class="fas fa-shield-alt me-2"></i>Place Order
+        </button>
+
+      </form>
     </div>
 
-    <!-- Footer -->
-    <footer class="text-center py-3 text-muted border-top bg-white mt-auto">
-        <small>&copy; 2026 SmartMart Supermarket System</small>
-    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let customerEmail = localStorage.getItem('customerEmail');
-        if (!customerEmail) {
-            customerEmail = 'customer@smartmart.lk';
-            localStorage.setItem('customerEmail', customerEmail);
-            localStorage.setItem('customerId', '1');
-            localStorage.setItem('customerName', 'Test Customer');
+    <!-- RIGHT: Order Summary -->
+    <div class="col-lg-5">
+      <div class="summary-card card">
+        <div class="card-header">
+          <h5><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+        </div>
+        <div class="card-body p-3">
+          <div id="summaryItems">
+            <div class="d-flex justify-content-center py-3">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-item mb-2">
+            <span class="text-muted">Subtotal</span>
+            <span class="fw-semibold" id="subtotalDisplay">$0.00</span>
+          </div>
+          <div class="summary-item mb-2">
+            <span class="text-muted" id="deliveryFeeLabel">Delivery Fee</span>
+            <span class="fw-semibold" id="deliveryFeeDisplay">$3.00</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold text-dark">Grand Total</span>
+            <span class="grand-total-wrap" id="grandTotal">$0.00</span>
+          </div>
+          <div class="text-center">
+            <span class="secure-badge">
+              <i class="fas fa-lock"></i> Secure Checkout
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  /* ── Auth ── */
+  const email = localStorage.getItem('customerEmail');
+  if (!email) location.href = 'login.html';
+  if (document.getElementById('greetingText')) {
+    document.getElementById('greetingText').textContent = 'Hi, ' + email.split('@')[0];
+  }
+
+  async function refreshCartBadge() {
+    try {
+      const res = await fetch(`/api/cart/${encodeURIComponent(email)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const badge = document.getElementById('cartBadge');
+        if (badge) {
+          badge.textContent = data.length || 0;
         }
+      }
+    } catch (e) {}
+  }
+  refreshCartBadge();
 
-        function toggleAddress() {
-            const type = document.getElementById('deliveryType').value;
-            const addressGroup = document.getElementById('addressGroup');
-            if (type === 'Home Delivery') {
-                addressGroup.style.display = 'block';
-            } else {
-                addressGroup.style.display = 'none';
-            }
+  async function refreshNotifBadge() {
+    if (!email) return;
+    try {
+      const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(email)}/unread-count`);
+      if (res.ok) {
+        const data = await res.json();
+        const badge = document.getElementById('notifBadge');
+        if (badge) {
+          if (data.count > 0) {
+            badge.textContent = data.count > 99 ? '99+' : data.count;
+            badge.classList.remove('d-none');
+          } else {
+            badge.classList.add('d-none');
+          }
         }
+      }
+    } catch (e) {}
+  }
+  refreshNotifBadge();
 
-        async function submitCheckout(e) {
-            e.preventDefault();
-            const submitBtn = document.getElementById('submitBtn');
-            const alertBox = document.getElementById('checkoutAlert');
-            alertBox.classList.add('d-none');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing Order...';
+  let cartData = [];
+  let selectedDelivery = 'home';
+  let selectedFile = null;
+  let selectedPayment = 'Bank Transfer';
+  let savedAddress = '';
+  const DELIVERY_FEE = 300.00; // LKR
 
-            const formData = new FormData();
-            formData.append('customerEmail', customerEmail);
-            formData.append('deliveryType', document.getElementById('deliveryType').value);
-            
-            const addressVal = document.getElementById('address').value;
-            formData.append('address', addressVal || 'No. 42, Galle Road, Colombo 03');
+  /* â”€â”€ Helpers â”€â”€ */
+  function showToast(msg, success = false) {
+    const el = document.getElementById('liveToast');
+    el.classList.remove('bg-success', 'bg-danger');
+    el.classList.add(success ? 'bg-success' : 'bg-danger');
+    document.getElementById('toastMsg').textContent = msg;
+    bootstrap.Toast.getOrCreateInstance(el).show();
+  }
+  function fmt(n) { return 'LKR ' + parseFloat(n).toFixed(2); }
 
-            const fileInput = document.getElementById('receipt');
-            if (fileInput && fileInput.files && fileInput.files.length > 0) {
-                formData.append('receipt', fileInput.files[0]);
-            }
-
-            try {
-                const res = await fetch('/api/cart/checkout', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                let orderId = null;
-                const contentType = res.headers.get("content-type");
-
-                if (contentType && contentType.includes("application/json")) {
-                    const data = await res.json();
-                    if (data.orderId) {
-                        orderId = data.orderId;
-                    }
-                } else {
-                    const text = await res.text();
-                    const match = text.match(/\d+/);
-                    if (match) {
-                        orderId = match[0];
-                    }
-                }
-
-                if (res.ok && orderId) {
-                    // Redirect directly to the order tracking page with user verification
-                    window.location.href = '/orders?action=track&orderId=' + orderId + '&userId=1&success=Order+placed+successfully';
-                } else if (res.ok) {
-                    window.location.href = '/orders?action=history&userId=1&success=Order+placed+successfully';
-                } else {
-                    const errorText = await res.text();
-                    alertBox.textContent = 'Checkout Error: ' + (errorText || 'Server error occurred.');
-                    alertBox.classList.remove('d-none');
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-circle-check me-2"></i>Place Order Now';
-                }
-            } catch (err) {
-                // If API is temporarily disconnected, place order directly via OrderServlet fallback
-                console.warn('API error, falling back to direct order creation:', err);
-                const orderServletUrl = '/orders?action=create&fulfillmentType=' + 
-                    encodeURIComponent(document.getElementById('deliveryType').value) +
-                    '&shippingAddress=' + encodeURIComponent(addressVal || 'No. 42, Galle Road, Colombo 03') +
-                    '&phone=0771234567&totalAmount=500.00';
-                
-                window.location.href = orderServletUrl;
-            }
+  /* â”€â”€ Load customer profile (for saved address) â”€â”€ */
+  async function loadProfile() {
+    try {
+      const res = await fetch(`/api/customers/profile/${encodeURIComponent(email)}`);
+      if (res.ok) {
+        const data = await res.json();
+        savedAddress = data.address || '';
+        const disp = document.getElementById('savedAddressDisplay');
+        disp.textContent = savedAddress || 'No saved address - please enter one below.';
+        if (!savedAddress) {
+          document.getElementById('addrNew').checked = true;
+          toggleAddressMode();
+        } else {
+          document.getElementById('addressField').value = savedAddress;
         }
-    </script>
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  /* â”€â”€ Address mode toggle â”€â”€ */
+  function toggleAddressMode() {
+    const usingSaved = document.getElementById('addrSaved').checked;
+    const field = document.getElementById('addressField');
+    if (usingSaved) {
+      field.classList.add('d-none');
+    } else {
+      field.classList.remove('d-none');
+      field.focus();
+    }
+  }
+
+  /* â”€â”€ Payment options â”€â”€ */
+  function renderPaymentOptions() {
+    const container = document.getElementById('paymentOptions');
+    const options = selectedDelivery === 'home'
+      ? [
+          { value: 'Bank Transfer', icon: 'fa-university', label: 'Bank Transfer', sub: 'Upload receipt' },
+          { value: 'Cash on Delivery', icon: 'fa-money-bill-wave', label: 'Cash on Delivery', sub: 'Pay at door' }
+        ]
+      : [
+          { value: 'Bank Transfer', icon: 'fa-university', label: 'Bank Transfer', sub: 'Upload receipt' },
+          { value: 'Cash at Store', icon: 'fa-store', label: 'Cash at Store', sub: 'Pay when collecting' }
+        ];
+
+    // If current selectedPayment not in options, reset to Bank Transfer
+    if (!options.find(o => o.value === selectedPayment)) {
+      selectedPayment = 'Bank Transfer';
+    }
+
+    container.innerHTML = options.map(o => `
+      <div class="col-sm-6">
+        <label class="delivery-option d-flex align-items-center gap-3 ${selectedPayment === o.value ? 'selected' : ''}"
+               style="cursor:pointer" onclick="selectPayment('${o.value}')">
+          <input type="radio" name="paymentType" value="${o.value}" ${selectedPayment === o.value ? 'checked' : ''}>
+          <div class="delivery-icon"><i class="fas ${o.icon}"></i></div>
+          <div>
+            <div class="fw-semibold text-dark">${o.label}</div>
+            <div class="text-muted small">${o.sub}</div>
+          </div>
+        </label>
+      </div>`).join('');
+
+    updatePaymentUI();
+  }
+
+  function selectPayment(method) {
+    selectedPayment = method;
+    renderPaymentOptions();
+  }
+
+  function updatePaymentUI() {
+    document.getElementById('receiptSection').classList.toggle('d-none', selectedPayment !== 'Bank Transfer');
+    document.getElementById('codSection').classList.toggle('d-none', selectedPayment !== 'Cash on Delivery');
+    document.getElementById('casSection').classList.toggle('d-none', selectedPayment !== 'Cash at Store');
+  }
+
+  /* â”€â”€ Delivery selection â”€â”€ */
+  function selectDelivery(type) {
+    selectedDelivery = type;
+    document.querySelectorAll('.delivery-option').forEach(el => el.classList.remove('selected'));
+    document.getElementById('opt-' + (type === 'home' ? 'home' : 'pickup')).classList.add('selected');
+
+    const wrapper = document.getElementById('addressWrapper');
+    const addr = document.getElementById('addressField');
+    if (type === 'home') {
+      wrapper.classList.add('show');
+      addr.required = true;
+    } else {
+      wrapper.classList.remove('show');
+      addr.required = false;
+      addr.value = '';
+    }
+    updateSummaryTotals();
+  }
+
+  /* â”€â”€ File upload â”€â”€ */
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    selectedFile = file;
+    const area = document.getElementById('uploadArea');
+    area.classList.add('has-file');
+    document.getElementById('uploadIcon').innerHTML = '<i class="fas fa-file-check"></i>';
+    document.getElementById('uploadLabel').textContent = file.name;
+    document.getElementById('uploadSub').textContent = (file.size / 1024).toFixed(1) + ' KB';
+  }
+
+  /* â”€â”€ Load cart â”€â”€ */
+  async function loadCart() {
+    try {
+      const res = await fetch(`/api/cart/${encodeURIComponent(email)}`);
+      if (!res.ok) throw new Error(await res.text());
+      cartData = await res.json();
+      renderSummary();
+    } catch (e) {
+      document.getElementById('summaryItems').innerHTML =
+        '<div class="alert alert-danger small">Failed to load cart.</div>';
+    }
+  }
+
+  function renderSummary() {
+    const container = document.getElementById('summaryItems');
+    if (cartData.length === 0) {
+      container.innerHTML = '<p class="text-muted small text-center">Cart is empty.</p>';
+      updateSummaryTotals();
+      return;
+    }
+    container.innerHTML = cartData.map(item => {
+      const sub = item.product.price * item.quantity;
+      return `<div class="summary-item mb-2">
+        <span>${escHtml(item.product.name)} <span class="text-muted">x${item.quantity}</span></span>
+        <span class="fw-semibold">${fmt(sub)}</span>
+      </div>`;
+    }).join('');
+    updateSummaryTotals();
+  }
+
+  function updateSummaryTotals() {
+    let subtotal = 0;
+    cartData.forEach(item => { subtotal += item.product.price * item.quantity; });
+    const fee = (selectedDelivery === 'home') ? DELIVERY_FEE : 0;
+    const grand = subtotal + fee;
+
+    document.getElementById('subtotalDisplay').textContent = fmt(subtotal);
+    document.getElementById('deliveryFeeDisplay').textContent = fee > 0 ? fmt(fee) : 'Free';
+    document.getElementById('deliveryFeeLabel').textContent = selectedDelivery === 'home' ? 'Delivery Fee' : 'Store Pickup';
+    document.getElementById('grandTotal').textContent = fmt(grand);
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* â”€â”€ Form submit â”€â”€ */
+  document.getElementById('checkoutForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (cartData.length === 0) { showToast('Your cart is empty.'); return; }
+    if (selectedDelivery === 'home') {
+      const addr = document.getElementById('addressField').value.trim();
+      if (!addr) { showToast('Please enter a delivery address.'); return; }
+    }
+
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Placing Orderâ€¦';
+
+    const formData = new FormData();
+    formData.append('customerEmail', email);
+    formData.append('deliveryType', selectedDelivery);
+    if (selectedDelivery === 'home') {
+      formData.append('address', document.getElementById('addressField').value.trim());
+    }
+    if (selectedFile) {
+      formData.append('receipt', selectedFile);
+    }
+
+    try {
+      const res = await fetch('/api/cart/checkout', { method: 'POST', body: formData });
+      const text = await res.text();
+      if (!res.ok) {
+        showToast(text || 'Checkout failed. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-shield-alt me-2"></i>Place Order';
+        return;
+      }
+
+      // Parse order ID from response: "Order placed successfully with ID: 42"
+      const match = text.match(/ID:\s*(\d+)/);
+      const orderId = match ? match[1] : '-';
+      document.getElementById('orderIdDisplay').textContent = '#' + orderId;
+
+      const modal = new bootstrap.Modal(document.getElementById('successModal'));
+      modal.show();
+
+      let secs = 3;
+      const timer = setInterval(() => {
+        secs--;
+        const cd = document.getElementById('countdown');
+        if (cd) cd.textContent = secs;
+        if (secs <= 0) {
+          clearInterval(timer);
+          location.href = 'my-orders.html';
+        }
+      }, 1000);
+
+    } catch (err) {
+      showToast('Network error. Please try again.');
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-shield-alt me-2"></i>Place Order';
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem('customerEmail');
+    location.href = 'login.html';
+  }
+
+  /* â”€â”€ Init â”€â”€ */
+  selectDelivery('home');   // default: show address field
+  loadCart();
+</script>
 </body>
 </html>
+

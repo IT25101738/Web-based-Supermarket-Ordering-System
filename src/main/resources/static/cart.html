@@ -1,96 +1,424 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shopping Cart</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        h2 { text-align: center; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
-        th { background-color: #007bff; color: white; }
-        .btn { padding: 8px 12px; color: white; text-decoration: none; border: none; cursor: pointer; border-radius: 4px; }
-        .btn-danger { background-color: #dc3545; }
-        .btn-primary { background-color: #007bff; }
-        .checkout-btn { display: block; width: 100%; text-align: center; background-color: #28a745; margin-top: 20px; font-size: 18px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMart – Shopping Cart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    body { background: #f4f6fb; min-height: 100vh; }
+
+    /* Navbar */
+    .navbar {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      padding: 14px 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+    .nav-link-custom {
+      color: rgba(255,255,255,0.85) !important;
+      font-weight: 500;
+      transition: color 0.2s;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
+    .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+    .cart-badge, .notif-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 50%;
+      min-width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    .btn-logout:hover { background: rgba(231,29,54,0.85); color: white; border-color: transparent; }
+
+    /* Page header */
+    .page-header { padding: 2.5rem 0 1.5rem; }
+    .page-header h2 { font-weight: 700; color: #1a1a2e; font-size: 1.8rem; }
+
+    /* Cart item cards */
+    .cart-card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.05);
+      background: #fff;
+      transition: box-shadow .25s;
+    }
+    .cart-card:hover { box-shadow: 0 12px 36px rgba(67,97,238,.10); }
+
+    .product-icon-wrap {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #eef1fd, #dce3fb);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .product-icon-wrap i { color: #4361ee; font-size: 1.3rem; }
+
+    /* Quantity controls */
+    .qty-btn {
+      width: 32px; height: 32px; padding: 0;
+      border-radius: 8px !important;
+      font-size: .9rem;
+      border: 1.5px solid #dee2e6;
+      background: #fff;
+      color: #495057;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .qty-btn:hover { border-color: #4361ee; color: #4361ee; background: #eef1fd; }
+    .qty-display {
+      width: 40px; text-align: center; font-weight: 600; font-size: .95rem; color: #1a1a2e;
+    }
+
+    /* Summary card */
+    .summary-card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.07);
+      background: #fff;
+      position: sticky;
+      top: 90px;
+    }
+    .summary-card .card-header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      border-radius: 15px 15px 0 0 !important;
+      padding: 1.1rem 1.4rem;
+    }
+    .summary-card .card-header h5 { color: #fff; font-weight: 700; margin: 0; }
+
+    .summary-item { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: #555; }
+    .summary-divider { border-top: 2px dashed #e9ecef; margin: .8rem 0; }
+    .grand-total { font-size: 1.4rem; font-weight: 700; color: #4361ee; }
+
+    /* Checkout button */
+    .btn-checkout {
+      background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      padding: .75rem;
+      transition: opacity .2s, transform .2s;
+      width: 100%;
+    }
+    .btn-checkout:hover { opacity: .9; transform: translateY(-1px); color: #fff; }
+
+    /* Empty state */
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-state .empty-icon { font-size: 4.5rem; color: #c5cae9; margin-bottom: 1rem; }
+    .empty-state h4 { color: #666; font-weight: 600; }
+    .empty-state p { color: #999; }
+
+    /* Remove btn */
+    .btn-remove { color: #dc3545; border-color: #dc3545; font-size: .8rem; padding: .25rem .55rem; border-radius: 7px; }
+    .btn-remove:hover { background: #dc3545; color: #fff; }
+
+    /* Toast */
+    .toast-container { z-index: 9999; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h2>Your Shopping Cart</h2>
-        <table id="cartTable">
-            <thead>
-                <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Total</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Items injected here -->
-            </tbody>
-        </table>
-        <h3 style="text-align: right;">Grand Total: $<span id="grandTotal">0.00</span></h3>
-        <button class="btn checkout-btn" onclick="goToCheckout()">Proceed to Checkout</button>
+
+<!-- Unified Navbar -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="customer-dashboard.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-4 gap-1">
+        <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="advertisement.html">Deals</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+        <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+      </ul>
+      <div class="ms-auto d-flex align-items-center gap-3">
+        <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+          <i class="fas fa-bell"></i>
+          <span class="notif-badge d-none" id="notifBadge">0</span>
+        </a>
+        <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+          <i class="fas fa-shopping-cart"></i>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </a>
+        <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+        <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="liveToast" class="toast align-items-center text-white border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastMsg">Message</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="container">
+  <!-- Page header -->
+  <div class="page-header">
+    <h2><i class="fas fa-shopping-cart me-2" style="color:#4361ee"></i>Shopping Cart</h2>
+    <p class="text-muted mb-0" id="itemCountLabel">Loading your cart…</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Cart Items -->
+    <div class="col-lg-8" id="cartItemsCol">
+      <!-- Filled by JS -->
+      <div class="d-flex justify-content-center align-items-center" style="min-height:200px">
+        <div class="spinner-border text-primary" role="status"></div>
+      </div>
     </div>
 
-    <script>
-        let customerEmail = localStorage.getItem('customerEmail');
-        if(!customerEmail) {
-            customerEmail = 'customer@smartmart.lk';
-            localStorage.setItem('customerEmail', customerEmail);
-            localStorage.setItem('customerId', '1');
-            localStorage.setItem('customerName', 'Test Customer');
+    <!-- RIGHT: Order Summary -->
+    <div class="col-lg-4">
+      <div class="summary-card card">
+        <div class="card-header">
+          <h5><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+        </div>
+        <div class="card-body p-3">
+          <div id="summaryItems">
+            <!-- filled by JS -->
+          </div>
+          <div class="summary-divider"></div>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted fw-semibold">Grand Total</span>
+            <span class="grand-total" id="grandTotal">LKR 0.00</span>
+          </div>
+          <button class="btn-checkout btn mb-2" onclick="goCheckout()" id="checkoutBtn" disabled>
+            <i class="fas fa-lock me-2"></i>Proceed to Checkout
+          </button>
+          <div class="text-center">
+            <a href="customer-dashboard.html" class="text-muted small">
+              <i class="fas fa-arrow-left me-1"></i>Continue Shopping
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  /* ── Auth ── */
+  const email = localStorage.getItem('customerEmail');
+  if (!email) location.href = 'login.html';
+  if (document.getElementById('greetingText')) {
+    document.getElementById('greetingText').textContent = 'Hi, ' + email.split('@')[0];
+  }
+
+  let cartData = [];
+
+  async function refreshNotifBadge() {
+    if (!email) return;
+    try {
+      const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(email)}/unread-count`);
+      if (res.ok) {
+        const data = await res.json();
+        const badge = document.getElementById('notifBadge');
+        if (badge) {
+          if (data.count > 0) {
+            badge.textContent = data.count > 99 ? '99+' : data.count;
+            badge.classList.remove('d-none');
+          } else {
+            badge.classList.add('d-none');
+          }
         }
+      }
+    } catch (_) {}
+  }
+  refreshNotifBadge();
 
-        async function loadCart() {
-            const res = await fetch('/api/cart/' + customerEmail);
-            const items = await res.json();
-            const tbody = document.querySelector('#cartTable tbody');
-            tbody.innerHTML = '';
-            let grandTotal = 0;
+  /* ── Helpers ── */
+  function showToast(msg, success = true) {
+    const el = document.getElementById('liveToast');
+    const msgEl = document.getElementById('toastMsg');
+    el.classList.remove('bg-success', 'bg-danger');
+    el.classList.add(success ? 'bg-success' : 'bg-danger');
+    msgEl.textContent = msg;
+    bootstrap.Toast.getOrCreateInstance(el).show();
+  }
 
-            items.forEach(item => {
-                const total = item.product.price * item.quantity;
-                grandTotal += total;
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td>${item.product.name}</td>
-                    <td>$${item.product.price.toFixed(2)}</td>
-                    <td>
-                        <input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${item.id}, this.value)">
-                    </td>
-                    <td>$${total.toFixed(2)}</td>
-                    <td><button class="btn btn-danger" onclick="removeItem(${item.id})">Remove</button></td>
-                `;
-                tbody.appendChild(tr);
-            });
-            document.getElementById('grandTotal').innerText = grandTotal.toFixed(2);
-        }
+  function fmt(n) { return 'LKR ' + parseFloat(n || 0).toFixed(2); }
 
-        async function updateQuantity(itemId, quantity) {
-            await fetch(`/api/cart/update/${itemId}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ quantity: parseInt(quantity) })
-            });
-            loadCart();
-        }
+  /* ── Render ── */
+  function renderCart() {
+    const col = document.getElementById('cartItemsCol');
+    const badge = document.getElementById('cartBadge');
+    const countLabel = document.getElementById('itemCountLabel');
 
-        async function removeItem(itemId) {
-            await fetch(`/api/cart/remove/${itemId}`, { method: 'DELETE' });
-            loadCart();
-        }
+    if (cartData.length === 0) {
+      if (badge) badge.textContent = '0';
+      countLabel.textContent = '0 items';
+      document.getElementById('checkoutBtn').disabled = true;
+      col.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fas fa-shopping-cart"></i></div>
+          <h4>Your cart is empty</h4>
+          <p>Browse our products and add something you love!</p>
+          <a href="customer-dashboard.html" class="btn btn-primary px-4 rounded-pill">
+            <i class="fas fa-store me-2"></i>Start Shopping
+          </a>
+        </div>`;
+      renderSummary();
+      return;
+    }
 
-        function goToCheckout() {
-            window.location.href = '/checkout';
-        }
+    badge.textContent = cartData.length;
+    badge.style.display = 'flex';
+    countLabel.textContent = cartData.length + ' item(s) in your cart';
+    document.getElementById('checkoutBtn').disabled = false;
 
-        loadCart();
-    </script>
+    col.innerHTML = cartData.map(item => {
+      const lineTotal = (item.product.price * item.quantity).toFixed(2);
+      return `
+        <div class="cart-card card mb-3 p-3" id="card-${item.id}">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="product-icon-wrap">
+              <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-bold text-dark">${escHtml(item.product.name)}</div>
+              <div class="text-muted small">${escHtml(item.product.category || 'General')}</div>
+              <div class="text-muted small">Unit price: <span class="fw-semibold text-dark">${fmt(item.product.price)}</span></div>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2">
+              <!-- Qty controls -->
+              <div class="d-flex align-items-center gap-2">
+                <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity - 1})" title="Decrease">
+                  <i class="fas fa-minus" style="font-size:.7rem"></i>
+                </button>
+                <span class="qty-display" id="qty-${item.id}">${item.quantity}</span>
+                <button class="qty-btn" onclick="changeQty(${item.id}, ${item.quantity + 1})" title="Increase">
+                  <i class="fas fa-plus" style="font-size:.7rem"></i>
+                </button>
+              </div>
+              <!-- Line total -->
+              <div class="fw-bold text-primary">${fmt(lineTotal)}</div>
+              <!-- Remove -->
+              <button class="btn btn-sm btn-remove" onclick="removeItem(${item.id})">
+                <i class="fas fa-trash me-1"></i>Remove
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    renderSummary();
+  }
+
+  function renderSummary() {
+    const container = document.getElementById('summaryItems');
+    let total = 0;
+    if (cartData.length === 0) {
+      container.innerHTML = '<p class="text-muted small text-center">No items yet.</p>';
+      document.getElementById('grandTotal').textContent = 'LKR 0.00';
+      return;
+    }
+    container.innerHTML = cartData.map(item => {
+      const sub = item.product.price * item.quantity;
+      total += sub;
+      return `<div class="summary-item mb-2">
+        <span>${escHtml(item.product.name)} × ${item.quantity}</span>
+        <span class="fw-semibold">${fmt(sub)}</span>
+      </div>`;
+    }).join('');
+    document.getElementById('grandTotal').textContent = fmt(total);
+  }
+
+  function escHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── API ── */
+  async function loadCart() {
+    try {
+      const res = await fetch(`/api/cart/${encodeURIComponent(email)}`);
+      if (!res.ok) throw new Error(await res.text());
+      cartData = await res.json();
+      renderCart();
+    } catch (e) {
+      document.getElementById('cartItemsCol').innerHTML =
+        '<div class="alert alert-danger">Failed to load cart: ' + e.message + '</div>';
+    }
+  }
+
+  async function changeQty(itemId, newQty) {
+    if (newQty <= 0) {
+      await removeItem(itemId);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/cart/update/${itemId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quantity: newQty })
+      });
+      const msg = await res.text();
+      if (!res.ok) { showToast(msg, false); return; }
+      const idx = cartData.findIndex(i => i.id === itemId);
+      if (idx !== -1) { cartData[idx].quantity = newQty; }
+      renderCart();
+      showToast('Quantity updated', true);
+    } catch (e) { showToast('Error updating quantity', false); }
+  }
+
+  async function removeItem(itemId) {
+    try {
+      const res = await fetch(`/api/cart/remove/${itemId}`, { method: 'DELETE' });
+      if (!res.ok) { showToast(await res.text(), false); return; }
+      cartData = cartData.filter(i => i.id !== itemId);
+      renderCart();
+      showToast('Item removed', true);
+    } catch (e) { showToast('Error removing item', false); }
+  }
+
+  function goCheckout() {
+    if (cartData.length === 0) { showToast('Your cart is empty', false); return; }
+    location.href = 'checkout.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('customerEmail');
+    location.href = 'login.html';
+  }
+
+  /* ── Init ── */
+  loadCart();
+</script>
 </body>
 </html>
+
