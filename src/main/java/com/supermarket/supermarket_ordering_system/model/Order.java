@@ -1,212 +1,132 @@
 package com.supermarket.supermarket_ordering_system.model;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Order Entity for Function 4: Order Management (IT25100675 - Gajasingha P.B)
- * Maps cleanly to SQL Server table 'orders' in smartmartdb via Spring Data JPA.
+ * Order represents a completed checkout transaction placed by a customer.
+ * Concepts Demonstrated:
+ * - OOP: Encapsulation (private fields, getters/setters).
+ * - Relationships: Association / Aggregation (@ManyToOne Customer).
+ * - Constructors: Default no-arg and parameterized constructors using 'this' and 'super()'.
  */
+// @Entity: Marks this class as a database table mapping
 @Entity
+// @Table: Name of the SQL table
 @Table(name = "orders")
 public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "order_id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    @org.hibernate.annotations.NotFound(action = org.hibernate.annotations.NotFoundAction.IGNORE)
+    // @ManyToOne & @JoinColumn: Object Relationship representing Association / Aggregation
+    // Multiple orders can belong to one customer. Stores customer_id as foreign key.
+    @ManyToOne
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
 
-    @Column(name = "total_amount", nullable = false)
-    private Double totalAmount = 0.0;
-
-    @Column(name = "order_status", nullable = false, length = 20)
-    private String status = "Pending"; // Pending, Confirmed, Shipped, Delivered, Cancelled
-
-    @Column(name = "fulfillment_type", nullable = false, length = 20)
-    private String deliveryType = "Home Delivery"; // Home Delivery, Store Pickup
-
-    @Column(name = "shipping_address", length = 500)
+    private double totalAmount;
+    private String deliveryType; // "Delivery" or "Pickup"
     private String address;
-
-    @Column(name = "phone", length = 20)
-    private String phone;
-
-    @Column(name = "notes", length = 1000)
-    private String notes;
-
-    @Column(name = "created_at", nullable = false)
+    private String receiptFileName; // Path or filename of the bank transfer slip
+    private String status = "Pending"; // "Pending", "Packed", "Dispatched", "Delivered", "Cancelled"
+    private String paymentMethod = "Bank Transfer"; // "Bank Transfer", "Cash on Delivery", "Cash at Store"
     private LocalDateTime orderDate = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
-    @JsonManagedReference
-    private List<OrderItem> items = new ArrayList<>();
-
+    /**
+     * Default No-Arg Constructor (required by JPA).
+     */
     public Order() {
+        super();
     }
 
-    public Order(Customer customer, Double totalAmount, String deliveryType, String address, String phone, String notes) {
+    /**
+     * Parameterized Constructor.
+     */
+    public Order(Customer customer, double totalAmount, String deliveryType, String address, String receiptFileName) {
+        super();
         this.customer = customer;
-        this.totalAmount = (totalAmount != null && totalAmount > 0) ? totalAmount : 0.0;
-        this.deliveryType = (deliveryType != null && !deliveryType.isBlank()) ? deliveryType : "Home Delivery";
-        this.address = (address != null && !address.isBlank()) ? address : "No. 42, Galle Road, Colombo 03";
-        this.phone = (phone != null && !phone.isBlank()) ? phone : "0771234567";
-        this.notes = (notes != null && !notes.isBlank()) ? notes : "Order placed via Web Checkout";
+        this.totalAmount = totalAmount;
+        this.deliveryType = deliveryType;
+        this.address = address;
+        this.receiptFileName = receiptFileName;
         this.status = "Pending";
+        this.paymentMethod = "Bank Transfer";
         this.orderDate = LocalDateTime.now();
     }
 
-    public void addItem(OrderItem item) {
-        items.add(item);
-        item.setOrder(this);
-    }
+    // --- Encapsulation: Standard Public Getters and Setters ---
 
-    public void removeItem(OrderItem item) {
-        items.remove(item);
-        item.setOrder(null);
-    }
-
-    public boolean canCancel() {
-        return "Pending".equalsIgnoreCase(this.status);
-    }
-
-    public boolean canModify() {
-        return "Pending".equalsIgnoreCase(this.status);
-    }
-
-    // Getters and Setters
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     public void setId(Long id) {
         this.id = id;
     }
 
-    public Long getOrderId() {
-        return id;
-    }
-
-    public void setOrderId(Long orderId) {
-        this.id = orderId;
-    }
-
     public Customer getCustomer() {
-        return customer;
+        return this.customer;
     }
 
     public void setCustomer(Customer customer) {
         this.customer = customer;
     }
 
-    public Customer getUser() {
-        return customer;
+    public double getTotalAmount() {
+        return this.totalAmount;
     }
 
-    public void setUser(Customer user) {
-        this.customer = user;
-    }
-
-    public Double getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(double totalAmount) {
         this.totalAmount = totalAmount;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
-    public String getOrderStatus() {
-        return status;
-    }
-
-    public void setOrderStatus(String orderStatus) {
-        this.status = orderStatus;
-    }
-
     public String getDeliveryType() {
-        return deliveryType;
+        return this.deliveryType;
     }
 
     public void setDeliveryType(String deliveryType) {
         this.deliveryType = deliveryType;
     }
 
-    public String getFulfillmentType() {
-        return deliveryType;
-    }
-
-    public void setFulfillmentType(String fulfillmentType) {
-        this.deliveryType = fulfillmentType;
-    }
-
     public String getAddress() {
-        return address;
+        return this.address;
     }
 
     public void setAddress(String address) {
         this.address = address;
     }
 
-    public String getShippingAddress() {
-        return address;
+    public String getReceiptFileName() {
+        return this.receiptFileName;
     }
 
-    public void setShippingAddress(String shippingAddress) {
-        this.address = shippingAddress;
+    public void setReceiptFileName(String receiptFileName) {
+        this.receiptFileName = receiptFileName;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getStatus() {
+        return this.status;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
-    public String getNotes() {
-        return notes;
+    public String getPaymentMethod() {
+        return this.paymentMethod;
     }
 
-    public void setNotes(String notes) {
-        this.notes = notes;
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
     }
 
     public LocalDateTime getOrderDate() {
-        return orderDate;
+        return this.orderDate;
     }
 
     public void setOrderDate(LocalDateTime orderDate) {
         this.orderDate = orderDate;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return orderDate;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.orderDate = createdAt;
-    }
-
-    public List<OrderItem> getItems() {
-        return items;
-    }
-
-    public void setItems(List<OrderItem> items) {
-        this.items = items;
     }
 }
