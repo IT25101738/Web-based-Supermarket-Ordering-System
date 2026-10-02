@@ -427,7 +427,6 @@
                 <span>SmartMart</span>
             </a>
             
-<<<<<<< Updated upstream
             <div class="sidebar-nav">
                 <a href="staff-dashboard.html" class="nav-link active" data-roles="Inventory Supervisor,System Admin">
                     <i class="fa-solid fa-boxes-stacked fa-fw"></i> Inventory Management
@@ -440,20 +439,6 @@
                 </a>
                 <a href="management-dashboard.html" class="nav-link" data-roles="Store Manager,Finance Manager,System Admin" id="nav-management">
                     <i class="fa-solid fa-chart-line fa-fw"></i> Management Dashboard
-=======
-            <div class="sidebar-nav nav nav-pills flex-column" id="inventoryTabs" role="tablist" aria-orientation="vertical">
-                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard-pane" type="button" role="tab" aria-controls="dashboard-pane" aria-selected="true">
-                    <i class="fa-solid fa-chart-pie fa-fw"></i> Overview
-                </button>
-                <button class="nav-link" id="catalog-tab" data-bs-toggle="tab" data-bs-target="#catalog-pane" type="button" role="tab" aria-controls="catalog-pane" aria-selected="false">
-                    <i class="fa-solid fa-boxes-stacked fa-fw"></i> Product Catalog
-                </button>
-                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history-pane" type="button" role="tab" aria-controls="history-pane" aria-selected="false">
-                    <i class="fa-solid fa-clipboard-list fa-fw"></i> Audit Logs
-                </button>
-                <a class="nav-link text-white text-decoration-none" href="/staff/orders?role=STAFF" id="staff-orders-link">
-                    <i class="fa-solid fa-boxes-packing fa-fw"></i> Online Orders
->>>>>>> Stashed changes
                 </a>
             </div>
             
@@ -874,7 +859,7 @@
     }
 
     function loadInventory() {
-        fetch('/api/inventory', { headers })
+        fetch('http://localhost:8080/api/inventory', { headers })
             .then(res => res.json())
             .then(data => {
                 const tbody = document.getElementById('inventoryTableBody');
@@ -958,7 +943,7 @@
     }
 
     function loadAlerts() {
-        fetch('/api/inventory/alerts', { headers })
+        fetch('http://localhost:8080/api/inventory/alerts', { headers })
             .then(res => res.json())
             .then(data => {
                 const container = document.getElementById('alertsContainer');
@@ -976,7 +961,7 @@
     }
 
     function loadHistory() {
-        fetch('/api/inventory-logs', { headers })
+        fetch('http://localhost:8080/api/inventory-logs', { headers })
             .then(res => res.json())
             .then(data => {
                 const tbody = document.getElementById('historyTableBody');
@@ -1039,7 +1024,6 @@
             status: 'ACTIVE',
             imageUrl: imageUrl
         };
-<<<<<<< Updated upstream
         try {
             const res = await fetch('http://localhost:8080/api/inventory', {
                 method: 'POST',
@@ -1058,17 +1042,6 @@
             console.error('Error adding product:', err);
             alert('Error adding product. Please check your network or server connection.');
         }
-=======
-        fetch('/api/inventory', {
-            method: 'POST',
-            headers: headers,
-            body: JSON.stringify(payload)
-        }).then(() => {
-            bootstrap.Modal.getInstance(document.getElementById('addStockModal')).hide();
-            this.reset();
-            loadDashboard();
-        });
->>>>>>> Stashed changes
     });
 
     // Setup Dynamic Update Modal
@@ -1100,7 +1073,7 @@
             reason: document.getElementById('adjustNotes').value
         };
         
-        fetch(`/api/inventory/${id}/adjust`, {
+        fetch(`http://localhost:8080/api/inventory/${id}/adjust`, {
             method: 'PUT',
             headers: headers,
             body: JSON.stringify(payload)
@@ -1141,7 +1114,7 @@
         const id = document.getElementById('deleteProductId').value;
         const payload = { reason: document.getElementById('deleteNotes').value };
         
-        fetch(`/api/inventory/${id}`, {
+        fetch(`http://localhost:8080/api/inventory/${id}`, {
             method: 'DELETE',
             headers: headers,
             body: JSON.stringify(payload)

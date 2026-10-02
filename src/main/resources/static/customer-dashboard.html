@@ -67,14 +67,8 @@
 
     <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <a class="navbar-brand" href="/"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
-            <div class="ms-auto d-flex gap-2 align-items-center">
-                <a href="/" class="btn btn-outline-light">
-                    <i class="fas fa-store me-2"></i>Home/Store
-                </a>
-                <a href="/orders?action=history" class="btn btn-outline-light">
-                    <i class="fas fa-box-open me-2"></i>My Orders
-                </a>
+            <a class="navbar-brand" href="#"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+            <div class="ms-auto d-flex gap-2">
                 <a href="/cart" class="btn btn-outline-light">
                     <i class="fas fa-shopping-cart me-2"></i>Cart
                 </a>
@@ -93,34 +87,23 @@
             <i class="fas fa-hand-sparkles greeting-icon"></i>
             <h1 id="greeting" class="fw-bold mb-3">Hello, Customer</h1>
             <p class="text-muted fs-5">Welcome back to your SmartMart dashboard. Ready to shop for fresh groceries?</p>
-            <div class="mt-4">
-                <a href="/orders?action=history" class="btn btn-primary btn-lg rounded-pill px-4 me-2">
-                    <i class="fas fa-clock-rotate-left me-2"></i>View My Orders
-                </a>
-                <a href="/cart" class="btn btn-outline-primary btn-lg rounded-pill px-4">
-                    <i class="fas fa-basket-shopping me-2"></i>Go to Shopping Cart
-                </a>
-            </div>
         </div>
 
         <div class="catalog-placeholder">
             <i class="fas fa-store"></i>
-            <h3>Product Catalog & Orders Module Active</h3>
-            <p>You are logged in as a verified customer. Access all order functions using the top menu.</p>
+            <h3>Product Catalog Coming Soon</h3>
+            <p>We are currently updating our inventory with fresh products.</p>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        let customerEmail = localStorage.getItem('customerEmail');
+        const customerEmail = localStorage.getItem('customerEmail');
         if (!customerEmail) {
-            customerEmail = 'customer@smartmart.lk';
-            localStorage.setItem('customerEmail', customerEmail);
-            localStorage.setItem('customerId', '1');
-            localStorage.setItem('customerName', 'Test Customer');
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('greeting').innerText = 'Hello, ' + customerEmail;
         }
-        document.getElementById('greeting').innerText = 'Hello, ' + customerEmail;
-
         document.getElementById('logoutBtn').addEventListener('click', function() {
             localStorage.removeItem('customerEmail');
             window.location.href = 'index.html';
