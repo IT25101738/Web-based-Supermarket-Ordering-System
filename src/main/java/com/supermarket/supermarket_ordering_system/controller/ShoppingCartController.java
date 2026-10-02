@@ -10,6 +10,8 @@ import com.supermarket.supermarket_ordering_system.repository.CustomerRepository
 import com.supermarket.supermarket_ordering_system.repository.NotificationRepository;
 import com.supermarket.supermarket_ordering_system.repository.OrderRepository;
 import com.supermarket.supermarket_ordering_system.repository.ProductInventoryRepository;
+import com.supermarket.supermarket_ordering_system.pattern.payment.PaymentStrategy;
+import com.supermarket.supermarket_ordering_system.pattern.payment.PaymentStrategyFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,7 @@ import java.util.Optional;
  * ShoppingCartController manages customer shopping cart and checkout placement (UC-04).
  * Concepts Demonstrated:
  * - Basic OOP: Encapsulation, Constructor Injection, Object Relationships (CartItem has Product and Customer).
+ * - Design Patterns: Strategy Pattern (PaymentStrategy) + Factory Pattern (PaymentStrategyFactory).
  * - Procedural Basics: enhanced for-loops, if/else validations, arithmetic accumulation.
  * - Transactions: @Transactional ensures complete checkout consistency.
  * - Collections: List<CartItem>.
@@ -45,6 +48,7 @@ public class ShoppingCartController {
     private final ProductInventoryRepository productInventoryRepository;
     private final OrderRepository orderRepository;
     private final NotificationRepository notificationRepository;
+    private final PaymentStrategyFactory paymentStrategyFactory;
 
     private static final String UPLOAD_DIR = "uploads/receipts/";
 
@@ -55,12 +59,14 @@ public class ShoppingCartController {
                                   CustomerRepository customerRepository,
                                   ProductInventoryRepository productInventoryRepository,
                                   OrderRepository orderRepository,
-                                  NotificationRepository notificationRepository) {
+                                  NotificationRepository notificationRepository,
+                                  PaymentStrategyFactory paymentStrategyFactory) {
         this.cartItemRepository = cartItemRepository;
         this.customerRepository = customerRepository;
         this.productInventoryRepository = productInventoryRepository;
         this.orderRepository = orderRepository;
         this.notificationRepository = notificationRepository;
+        this.paymentStrategyFactory = paymentStrategyFactory;
     }
 
     /**
@@ -169,6 +175,7 @@ public class ShoppingCartController {
             @RequestParam("customerEmail") String customerEmail,
             @RequestParam("deliveryType") String deliveryType,
             @RequestParam(value = "address", required = false) String address,
+            @RequestParam(value = "paymentMethod", required = false) String paymentMethod,
             @RequestParam(value = "receipt", required = false) MultipartFile receipt) {
 
         Customer customer = customerRepository.findByEmail(customerEmail);
@@ -210,7 +217,32 @@ public class ShoppingCartController {
             }
         }
 
+        // =========================================================================
+        // [DESIGN PATTERNS APPLIED: FACTORY PATTERN + STRATEGY PATTERN]
+        // =========================================================================
+        // 1. Determine method: use submitted parameter or auto-detect from order context
+        String chosenMethod = paymentMethod;
+        if (chosenMethod == null || chosenMethod.trim().isEmpty()) {
+            if (receiptFileName != null) {
+                chosenMethod = "Bank Transfer";
+            } else if ("home".equalsIgnoreCase(deliveryType)) {
+                chosenMethod = "Cash on Delivery";
+            } else {
+                chosenMethod = "Card";
+            }
+        }
+
+        // 2. Factory Pattern (Creational): Instantiate strategy without hardcoding concrete classes
+        PaymentStrategy strategy = paymentStrategyFactory.getPaymentStrategy(chosenMethod);
+
+        // 3. Strategy Pattern (Behavioral): Polymorphically execute payment verification algorithm
+        boolean paymentSuccess = strategy.processPayment(totalAmount, receiptFileName);
+        if (!paymentSuccess) {
+            return ResponseEntity.badRequest().body("Payment processing failed for " + strategy.getPaymentMethodName());
+        }
+
         Order order = new Order(customer, totalAmount, deliveryType, address, receiptFileName);
+        order.setPaymentMethod(strategy.getPaymentMethodName());
         orderRepository.save(order);
 
         // Empty the cart after successful checkout
