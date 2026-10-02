@@ -118,21 +118,19 @@
                 username: document.getElementById('staffUser').value,
                 password: document.getElementById('staffPass').value
             };
-            fetch('/api/staff/login', {
+            fetch('http://localhost:8080/api/staff/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(loginData)
             })
-            .then(async response => {
+            .then(response => {
                 if (response.ok) return response.json();
-                const errText = await response.text();
-                throw new Error(errText || 'Invalid username or password');
+                throw new Error('Invalid credentials');
             })
             .then(data => {
                 localStorage.setItem('staffToken', 'authenticated');
                 localStorage.setItem('staffRole', data.role);
                 localStorage.setItem('staffUsername', data.username);
-<<<<<<< Updated upstream
 
                 // Role-based routing - each staff member only reaches THEIR panel
                 const role = data.role;
@@ -146,20 +144,10 @@
                     window.location.href = 'management-dashboard.html';
                 } else {
                     window.location.href = 'management-dashboard.html';
-=======
-                if (data.role === 'Inventory Supervisor' || data.role === 'System Admin') {
-                    window.location.href = 'staff-dashboard.html';
-                }
-                else if (data.role === 'Checkout Supervisor') {
-                    window.location.href = 'staff-orders.html';
-                }
-                else {
-                    window.location.href = 'staff-dashboard.html';
->>>>>>> Stashed changes
                 }
             })
             .catch(error => {
-                alert(error.message || 'Access Denied: Invalid username or password.');
+                alert('Access Denied: Invalid username or password.');
             });
         });
     </script>
