@@ -23,6 +23,8 @@ public class FavoriteItem {
     private String productName;
     private String productCategory;
     private double productPrice;
+    private String imageUrl;
+    private String description;
     private LocalDateTime addedAt = LocalDateTime.now();
 
     /**
@@ -35,13 +37,15 @@ public class FavoriteItem {
     /**
      * Parameterized Constructor (without ID for new records).
      */
-    public FavoriteItem(String customerEmail, Long productId, String productName, String productCategory, double productPrice) {
+    public FavoriteItem(String customerEmail, Long productId, String productName, String productCategory, double productPrice, String imageUrl, String description) {
         super();
         this.customerEmail = customerEmail;
         this.productId = productId;
         this.productName = productName;
         this.productCategory = productCategory;
         this.productPrice = productPrice;
+        this.imageUrl = imageUrl;
+        this.description = description;
         this.addedAt = LocalDateTime.now();
     }
 
@@ -101,5 +105,21 @@ public class FavoriteItem {
 
     public void setAddedAt(LocalDateTime addedAt) {
         this.addedAt = addedAt;
+    }
+
+    public String getImageUrl() {
+        return this.imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }
