@@ -131,6 +131,24 @@ public class NotificationController {
     }
 
     /**
+     * [UPDATE OPERATION]
+     * PUT /api/notifications/{email}/read-all
+     * Marks all unread notifications for a customer as read.
+     */
+    @PutMapping(value = { "/{email}/read-all", "/customer/{email}/read-all" })
+    public ResponseEntity<Map<String, Object>> markAllAsRead(@PathVariable String email) {
+        List<Notification> unread = notificationRepository.findByCustomerEmailAndIsReadFalse(email);
+        for (Notification n : unread) {
+            n.setRead(true);
+        }
+        notificationRepository.saveAll(unread);
+        Map<String, Object> result = new HashMap<>();
+        result.put("message", "All notifications marked as read");
+        result.put("updatedCount", unread.size());
+        return ResponseEntity.ok(result);
+    }
+
+    /**
      * [CREATE OPERATION]
      * POST /api/notifications
      * Staff or system creates and sends a notification to a customer.
