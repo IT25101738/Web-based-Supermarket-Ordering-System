@@ -13,7 +13,7 @@
 
         /* Global Sidebar CSS */
         .wrapper { display: flex; height: 100vh; overflow: hidden; }
-        .sidebar { width: 280px; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); color: white; display: flex; flex-direction: column; transition: all 0.3s ease; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 10; flex-shrink: 0; }
+        .sidebar { width: 280px; height: 100vh; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); color: white; display: flex; flex-direction: column; transition: transform 0.3s ease; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 10; flex-shrink: 0; }
         .sidebar-brand { padding: 2rem 1.5rem; font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); color: white; text-decoration: none; }
         .sidebar-brand i { color: #4361ee; font-size: 1.8rem; }
         .sidebar-nav { padding: 1.5rem 1rem; flex-grow: 1; }
@@ -21,14 +21,29 @@
         .sidebar-nav .nav-link:hover { color: white; background: rgba(255,255,255,0.05); transform: translateX(5px); }
         .sidebar-nav .nav-link.active { color: white; background: #4361ee; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3); }
         .sidebar-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
-        .user-info { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
-        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #4361ee; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .user-info { display: flex; align-items: center; gap: 12px; margin-bottom: 0.75rem; }
+        .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: #4361ee; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+        .sidebar-footer .btn { border-radius: 8px; padding: 0.375rem 0.75rem; font-size: 0.875rem; font-weight: 500; line-height: 1.5; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
         .main-content { flex-grow: 1; overflow-y: auto; background-color: #f0f2f5; height: 100vh; display: flex; flex-direction: column; }
 
         /* Top Navbar */
-        .top-navbar { background: white; padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e9ecef; }
+        .top-navbar { background: white; padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e9ecef; flex-shrink: 0; }
         .top-navbar h5 { color: #1a1a2e; margin: 0; font-weight: 600; font-size: 1.1rem; }
-        .top-navbar .text-white { color: #1a1a2e !important; }
+        .btn-logout-nav {
+            background: transparent;
+            color: #e71d36;
+            border: 1px solid #e71d36;
+            border-radius: 8px;
+            padding: 0.35rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .btn-logout-nav:hover {
+            background: #e71d36;
+            color: white;
+        }
 
         /* Tab nav */
         .nav-tabs-custom { background: #fff; padding: 0.5rem 1.5rem 0; border-bottom: 2px solid #e9ecef; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
@@ -105,31 +120,48 @@
         
         <div class="sidebar-footer">
             <div class="user-info">
-                <div class="user-avatar" id="sidebarAvatar">
-                    <i class="fa-solid fa-user text-white"></i>
-                </div>
+                <div class="user-avatar" id="sidebarAvatar">A</div>
                 <div>
                     <div class="fw-bold" id="sidebarGreeting">Welcome, Admin</div>
                     <div class="small text-white-50" id="sidebarRole">System Admin</div>
                 </div>
             </div>
-            <button class="btn btn-outline-light w-100 mt-2" onclick="logout()">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+            <button class="btn btn-outline-light w-100" onclick="logout()">
+                <i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout
             </button>
         </div>
     </aside>
 
 <div class="main-content">
-<!-- Top Navbar -->
-<div class="top-navbar">
+<header class="top-navbar">
     <div class="d-flex align-items-center gap-3">
-        <h5><i class="fas fa-chart-line me-2"></i>Management Dashboard</h5>
+        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Management Dashboard</h5>
     </div>
-    <div class="d-flex align-items-center gap-3">
-        <span class="text-white opacity-75 small" id="navUser"></span>
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small fw-medium" id="topNavUser">sysadmin</span>
+        <span class="badge rounded-pill px-3 py-2 fw-semibold" id="topNavAccessBadge" style="background:#e0e7ff; color:#4361ee; font-size:0.8rem; border:1px solid #c7d2fe;">
+            <i class="fa-solid fa-shield-halved me-1"></i><span id="topNavAccessLevel">Access Level: Store Manager</span>
+        </span>
+    </div>
+</header>
+
+<!-- Access Denied Card (shown when unauthorized staff attempts to open page) -->
+<div id="accessDeniedCard" class="card text-center p-5 my-4 mx-auto shadow-sm" style="max-width: 580px; border-radius: 16px; display: none; background: white;">
+    <div class="mb-3">
+        <i class="fa-solid fa-shield-halved text-danger" style="font-size: 3.5rem;"></i>
+    </div>
+    <h3 class="fw-bold text-danger mb-2">Access Denied</h3>
+    <p class="text-muted mb-4">
+        You do not have permission to access <strong>Management Dashboard</strong>.<br>
+        Your current assigned role is: <span class="badge bg-secondary" id="deniedRoleBadge">Staff</span>
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <button class="btn btn-primary" onclick="goToAllowedPanel()"><i class="fa-solid fa-arrow-left me-1"></i>Go to My Module</button>
+        <button class="btn btn-outline-danger" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Logout</button>
     </div>
 </div>
 
+<div id="authorizedContent">
 <!-- Tab Navigation -->
 <ul class="nav nav-tabs nav-tabs-custom" id="dashTabs" role="tablist">
     <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tabAnalytics" role="tab"><i class="fas fa-chart-pie"></i>Analytics</a></li>
@@ -280,12 +312,17 @@
                                 <option value="">- Choose a product -</option>
                             </select>
                             <div class="product-select-card" id="selectedProductInfo" style="display:none">
-                                <div class="d-flex align-items-center gap-2 mb-2">
-                                    <span class="badge bg-primary rounded-pill" id="selCategory">-</span>
-                                    <strong id="selName">-</strong>
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <img id="selImg" src="" alt="Product" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #dee2e6; display:none;">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-primary rounded-pill" id="selCategory">-</span>
+                                            <strong id="selName">-</strong>
+                                        </div>
+                                        <div class="text-muted small" id="selDescription">-</div>
+                                        <div class="fw-bold text-primary mt-1 fs-5" id="selPrice">LKR 0.00</div>
+                                    </div>
                                 </div>
-                                <div class="text-muted small" id="selDescription">-</div>
-                                <div class="fw-bold text-primary mt-2 fs-5" id="selPrice">LKR 0.00</div>
                             </div>
                         </div>
                         <!-- Right: Discount Config -->
@@ -303,10 +340,6 @@
                                     <label class="form-label fw-semibold">End Date</label>
                                     <input type="date" class="form-control" id="discountEnd" required>
                                 </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold">Emoji Icon</label>
-                                <input type="text" class="form-control" id="discountEmoji" value="Ã°Å¸ÂÂ·Ã¯Â¸Â" style="font-size:1.5rem; text-align:center; width:70px">
                             </div>
                             <!-- Price Preview -->
                             <div class="price-preview mb-3" id="pricePreview" style="display:none">
@@ -340,7 +373,7 @@
             </div>
             <div class="table-responsive">
                 <table class="table mb-0">
-                    <thead><tr><th></th><th>Product</th><th>Category</th><th>Original</th><th>Discount</th><th>Final Price</th><th>Period</th><th>Status</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Original</th><th>Discount</th><th>Final Price</th><th>Period</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody id="allDiscountsBody"><tr><td colspan="9" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
                 </table>
             </div>
@@ -348,6 +381,7 @@
     </div>
 
 </div>
+</div> <!-- end #authorizedContent -->
 
 <!-- Toast -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3">
@@ -360,10 +394,42 @@
 <script>
     // Ã¢â€â‚¬Ã¢â€â‚¬ Auth Ã¢â€â‚¬Ã¢â€â‚¬
     const staffToken = localStorage.getItem('staffToken');
-    const staffUsername = localStorage.getItem('staffUsername') || 'Manager';
+    const staffUsername = localStorage.getItem('staffUsername') || 'Admin';
     const staffRole = localStorage.getItem('staffRole') || '';
     if (!staffToken) window.location.href = 'staff-login.html';
-    document.getElementById('navUser').textContent = staffUsername;
+    
+    if (document.getElementById('topNavUser')) document.getElementById('topNavUser').textContent = staffUsername;
+    if (document.getElementById('topNavAccessLevel')) {
+        document.getElementById('topNavAccessLevel').innerText = 'Access Level: ' + (staffRole || 'Staff');
+    }
+    if (staffRole === 'System Admin') {
+        const badgeContainer = document.getElementById('topNavAccessBadge');
+        if (badgeContainer) {
+            badgeContainer.style.background = '#fee2e2';
+            badgeContainer.style.color = '#dc2626';
+            badgeContainer.style.borderColor = '#fca5a5';
+        }
+    }
+
+    const allowedRoles = ['Store Manager', 'Finance Manager', 'System Admin'];
+    function checkAccess() {
+        const isAllowed = staffRole === 'System Admin' || allowedRoles.includes(staffRole);
+        if (!isAllowed) {
+            if (document.getElementById('authorizedContent')) document.getElementById('authorizedContent').style.display = 'none';
+            if (document.getElementById('accessDeniedCard')) document.getElementById('accessDeniedCard').style.display = 'block';
+            if (document.getElementById('deniedRoleBadge')) document.getElementById('deniedRoleBadge').innerText = staffRole || 'Unauthorized';
+            return false;
+        }
+        return true;
+    }
+
+    function goToAllowedPanel() {
+        const role = localStorage.getItem('staffRole') || '';
+        if (role === 'Inventory Supervisor') window.location.href = 'staff-dashboard.html';
+        else if (role === 'Order Manager' || role === 'Checkout Supervisor') window.location.href = 'order-management.html';
+        else if (role === 'Support Manager') window.location.href = 'complaint-management.html';
+        else window.location.href = 'management-dashboard.html';
+    }
 
     // Sidebar RBAC & User Info
     document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
@@ -517,6 +583,7 @@
         const id = parseInt(document.getElementById('productSelect').value);
         selectedProduct = inventoryProducts.find(p => p.id === id) || null;
         const info = document.getElementById('selectedProductInfo');
+        const imgEl = document.getElementById('selImg');
         if (selectedProduct) {
             info.style.display = 'block';
             info.classList.add('selected');
@@ -524,9 +591,16 @@
             document.getElementById('selCategory').textContent = selectedProduct.category || 'Other';
             document.getElementById('selDescription').textContent = selectedProduct.description || 'No description';
             document.getElementById('selPrice').textContent = fmtLKR(selectedProduct.price);
+            if (selectedProduct.imageUrl && selectedProduct.imageUrl.trim()) {
+                imgEl.src = selectedProduct.imageUrl;
+                imgEl.style.display = 'block';
+            } else {
+                imgEl.style.display = 'none';
+            }
             calcPreview();
         } else {
             info.style.display = 'none';
+            if (imgEl) imgEl.style.display = 'none';
             document.getElementById('pricePreview').style.display = 'none';
         }
     }
@@ -563,7 +637,8 @@
             discountPercentage: pct,
             startDate: document.getElementById('discountStart').value,
             validUntil: document.getElementById('discountEnd').value,
-            imageEmoji: document.getElementById('discountEmoji').value || 'Ã°Å¸ÂÂ·Ã¯Â¸Â',
+            imageUrl: selectedProduct.imageUrl || '',
+            imageEmoji: '',
             productId: selectedProduct.id
         };
 
@@ -592,9 +667,15 @@
                 tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-3">No promotions configured yet.</td></tr>';
                 return;
             }
-            tbody.innerHTML = discounts.map(d => `
+            tbody.innerHTML = discounts.map(d => {
+                const imgUrl = d.imageUrl || (inventoryProducts.find(p => p.id === d.productId)?.imageUrl) || '';
+                const imgHtml = (imgUrl && imgUrl.trim())
+                    ? `<img src="${imgUrl}" alt="${d.name}" class="rounded border" style="width:42px; height:42px; object-fit:cover;" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'rounded bg-light border d-flex align-items-center justify-content-center text-muted\\' style=\\'width:42px;height:42px;\\'><i class=\\'fas fa-image\\'></i></div>';">`
+                    : `<div class="rounded bg-light border d-flex align-items-center justify-content-center text-muted" style="width:42px; height:42px;"><i class="fas fa-image"></i></div>`;
+
+                return `
                 <tr>
-                    <td style="font-size:1.5rem">${d.imageEmoji || 'Ã°Å¸ÂÂ·Ã¯Â¸Â'}</td>
+                    <td>${imgHtml}</td>
                     <td><strong>${d.name}</strong></td>
                     <td><span class="badge bg-light text-dark border">${d.category || '-'}</span></td>
                     <td><s class="text-muted">${fmtLKR(d.originalPrice)}</s></td>
@@ -608,7 +689,8 @@
                         <button class="btn btn-sm btn-outline-secondary me-1" onclick="toggleDiscount(${d.id})"><i class="fas fa-toggle-${d.active ? 'on' : 'off'}"></i></button>
                         <button class="btn btn-sm btn-outline-danger" onclick="deleteDiscount(${d.id})"><i class="fas fa-trash"></i></button>
                     </td>
-                </tr>`).join('');
+                </tr>`;
+            }).join('');
         } catch (e) { console.error('Discount load failed', e); }
     }
 
@@ -633,7 +715,9 @@
     document.querySelector('a[href="#tabDiscounts"]').addEventListener('shown.bs.tab', () => { loadInventoryProducts(); loadDiscounts(); });
 
     // Ã¢â€â‚¬Ã¢â€â‚¬ Init Ã¢â€â‚¬Ã¢â€â‚¬
-    loadAnalytics();
+    if (checkAccess()) {
+        loadAnalytics();
+    }
 </script>
 </div>
 </div>
