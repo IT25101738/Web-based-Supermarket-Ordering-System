@@ -8,14 +8,77 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        html {
+            scrollbar-gutter: stable;
+        }
         body { font-family: 'Inter', sans-serif; background: #f0f2f5; }
-        .navbar-custom { background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%); padding: 0.9rem 1.5rem; box-shadow: 0 2px 20px rgba(67,97,238,0.3); }
-        .navbar-custom .navbar-brand { color: #fff; font-weight: 700; font-size: 1.4rem; }
-        .navbar-custom .navbar-brand span { color: #2ec4b6; }
-        .navbar-custom .nav-link { color: rgba(255,255,255,0.8) !important; font-weight: 500; border-radius: 6px; transition: all 0.2s; }
-        .navbar-custom .nav-link:hover, .navbar-custom .nav-link.active { color: #fff !important; background: rgba(255,255,255,0.12); }
-        .btn-logout { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 0.4rem 1rem; font-size: 0.85rem; font-weight: 500; }
-        .btn-logout:hover { background: rgba(255,255,255,0.25); color: #fff; }
+
+        /* Unified Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
+            padding: 14px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white !important;
+            letter-spacing: normal;
+        }
+        .nav-link-custom {
+            color: rgba(255,255,255,0.82) !important;
+            font-weight: 500;
+            font-size: 0.92rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: background 0.2s, color 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: white !important;
+            background: rgba(255,255,255,0.15);
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            padding: 0.25rem 0.5rem;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: rgba(220,38,38,0.85);
+            color: white;
+            border-color: transparent;
+        }
+        .cart-icon-wrap, .notif-icon-wrap {
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            line-height: 1;
+        }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: #2ec4b6;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+            line-height: 1;
+        }
+        .notif-badge {
+            background: #ef4444;
+        }
 
         .page-header { background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%); color: white; padding: 2.5rem 0; margin-bottom: 2rem; }
         .page-header h1 { font-weight: 700; font-size: 2rem; }
@@ -29,62 +92,6 @@
         .form-control:disabled { background: #f8f9fa; color: #6c757d; }
         .btn-save { background: linear-gradient(135deg, #4361ee, #2ec4b6); color: #fff; border: none; border-radius: 10px; padding: 0.6rem 2rem; font-weight: 600; transition: all 0.2s; }
         .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(67,97,238,0.3); color: #fff; }
-        /* Unified Navbar */
-        .navbar {
-            background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
-            padding: 16px 0;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.4rem;
-            color: white !important;
-            letter-spacing: -0.5px;
-        }
-        .nav-link-custom {
-            color: rgba(255,255,255,0.75) !important;
-            font-weight: 500;
-            font-size: 0.92rem;
-            padding: 8px 14px;
-            border-radius: 8px;
-            transition: all 0.2s;
-            text-decoration: none;
-        }
-        .nav-link-custom:hover, .nav-link-custom.active {
-            color: white !important;
-            background: rgba(255,255,255,0.12);
-        }
-        .btn-logout {
-            background: rgba(255,255,255,0.15);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-        .btn-logout:hover {
-            background: #ef4444;
-            border-color: #ef4444;
-            color: white;
-        }
-        .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
-        .cart-badge, .notif-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: #ef4444;
-            color: white;
-            font-size: 0.7rem;
-            font-weight: 700;
-            border-radius: 50%;
-            min-width: 18px;
-            height: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 4px;
-        }
     </style>
 </head>
 <body>
@@ -113,7 +120,7 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
-                <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                <span class="text-white" id="greetingText" style="font-size:0.88rem; font-weight:500;"></span>
                 <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
             </div>
         </div>
@@ -386,7 +393,39 @@
         window.location.href = 'index.html';
     }
 
+    async function refreshCartBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/cart/${encodeURIComponent(customerEmail)}`);
+            if (!res.ok) return;
+            const items = await res.json();
+            const b = document.getElementById('cartBadge');
+            if (b) b.textContent = Array.isArray(items) ? items.length : 0;
+        } catch (_) {}
+    }
+
+    async function refreshNotifBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+            if (res.ok) {
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+
     loadProfile();
+    refreshCartBadge();
+    refreshNotifBadge();
 </script>
 </body>
 </html>

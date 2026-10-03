@@ -124,4 +124,15 @@ public class CustomerController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @GetMapping("/profile")
+    public ResponseEntity<Customer> getCustomerProfileParam(@RequestParam String email) {
+        Customer customer = customerRepository.findByEmail(email);
+
+        if (customer != null) {
+            return ResponseEntity.ok(customer);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
 }

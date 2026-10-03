@@ -27,7 +27,9 @@ public class PaymentStrategyFactory {
 
         String normalized = paymentMethod.trim().toLowerCase();
 
-        if (normalized.contains("cash") || normalized.contains("cod") || normalized.contains("delivery")) {
+        if (normalized.contains("pickup") || normalized.contains("store") || normalized.contains("counter")) {
+            return new StorePickupPaymentStrategy();
+        } else if (normalized.contains("cash") || normalized.contains("cod") || normalized.contains("delivery")) {
             return new CashOnDeliveryPaymentStrategy();
         } else if (normalized.contains("card") || normalized.contains("credit") || normalized.contains("debit")) {
             return new CardPaymentStrategy();

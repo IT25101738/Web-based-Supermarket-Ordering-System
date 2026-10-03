@@ -272,6 +272,10 @@
         .bg-gradient-orange { background: linear-gradient(135deg, #ff9f1c 0%, #f77f00 100%); }
         .bg-gradient-green { background: linear-gradient(135deg, #2ec4b6 0%, #0ead69 100%); }
         .bg-gradient-purple { background: linear-gradient(135deg, #7209b7 0%, #480ca8 100%); }
+        .bg-gradient-teal { background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%); }
+        .bg-gradient-danger { background: linear-gradient(135deg, #ef476f 0%, #d90429 100%); }
+        .bg-gradient-amber { background: linear-gradient(135deg, #f77f00 0%, #d62828 100%); }
+        .bg-gradient-dark { background: linear-gradient(135deg, #1a1a2e 0%, #2b2d42 100%); }
 
         /* Cards & Tables */
         .card {
@@ -667,18 +671,125 @@
                         </div>
                     </div>
                     
-                    <!-- Quick Info / Instructions -->
-                    <div class="card fade-in">
-                        <div class="card-header">
-                            <h5 class="card-title"><i class="fa-solid fa-circle-info text-primary me-2"></i> System Status</h5>
+                    <!-- Shipment & Quality Control Analytics Row -->
+                    <div class="row g-4 mb-4 fade-in">
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-teal h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Shipments & Restocks</h6>
+                                    <h2 class="mb-0 fw-bold" id="statShipmentsCount">0</h2>
+                                    <small class="text-white-50" id="statUnitsRestocked">+0 units received</small>
+                                </div>
+                                <i class="fa-solid fa-truck-ramp-box bg-icon"></i>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <p>Welcome to the SmartMart Inventory Management System. From the sidebar navigation, you can access:</p>
-                            <ul>
-                                <li><strong>Product Catalog:</strong> View all inventory, add new products, restock items, or log damaged/expired goods.</li>
-                                <li><strong>Audit Logs:</strong> Review the complete history of all inventory adjustments and actions performed by staff.</li>
-                            </ul>
-                            <p class="mb-0 text-muted">Ensure all physical shipments are logged promptly to maintain accurate digital records.</p>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-danger h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Damaged Goods</h6>
+                                    <h2 class="mb-0 fw-bold" id="statDamagedUnits">0</h2>
+                                    <small class="text-white-50" id="statDamagedEvents">0 incidents reported</small>
+                                </div>
+                                <i class="fa-solid fa-triangle-exclamation bg-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-amber h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Expired Stock</h6>
+                                    <h2 class="mb-0 fw-bold" id="statExpiredUnits">0</h2>
+                                    <small class="text-white-50" id="statExpiredEvents">0 batches expired</small>
+                                </div>
+                                <i class="fa-solid fa-calendar-xmark bg-icon"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card bg-gradient-dark h-100">
+                                <div class="card-body">
+                                    <h6 class="text-white-50 mb-1">Today's Operations</h6>
+                                    <h2 class="mb-0 fw-bold" id="statTodayOps">0</h2>
+                                    <small class="text-white-50" id="statTodayRestocked">+0 restocked today</small>
+                                </div>
+                                <i class="fa-solid fa-clock-rotate-left bg-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Summary & Live Audit Feed -->
+                    <div class="row g-4 fade-in">
+                        <!-- Today's Operations Summary & Actions -->
+                        <div class="col-lg-6">
+                            <div class="card h-100 mb-0">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title"><i class="fa-solid fa-clipboard-check text-primary me-2"></i>Today's Operations Summary</h5>
+                                    <span class="badge bg-light text-dark border">Quality & Handling</span>
+                                </div>
+                                <div class="card-body">
+                                    <div id="inventoryHealthStatus" class="alert alert-success d-flex align-items-center mb-3 py-2 px-3">
+                                        <i class="fa-solid fa-circle-check fs-5 me-2"></i>
+                                        <div><strong>Optimal Operations:</strong> Inventory tracking is synchronized.</div>
+                                    </div>
+
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-4">
+                                            <div class="p-3 bg-light rounded-3 text-center border">
+                                                <small class="text-muted d-block fw-semibold mb-1">Restocked</small>
+                                                <div class="fs-5 fw-bold text-success" id="statTodayRestockedVal">+0</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-3 bg-light rounded-3 text-center border">
+                                                <small class="text-muted d-block fw-semibold mb-1">Damaged</small>
+                                                <div class="fs-5 fw-bold text-danger" id="statTodayDamagedVal">0</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="p-3 bg-light rounded-3 text-center border">
+                                                <small class="text-muted d-block fw-semibold mb-1">Expired</small>
+                                                <div class="fs-5 fw-bold text-warning" id="statTodayExpiredVal">0</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-hand-holding-hand me-2 text-primary"></i>Quick Inventory Actions</h6>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('catalog-tab').click()">
+                                            <i class="fa-solid fa-boxes-stacked me-1"></i> Open Product Catalog
+                                        </button>
+                                        <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#addStockModal">
+                                            <i class="fa-solid fa-plus me-1"></i> Receive New Product
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('history-tab').click()">
+                                            <i class="fa-solid fa-list-check me-1"></i> View Audit Logs
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Stock Audit Feed -->
+                        <div class="col-lg-6">
+                            <div class="card h-100 mb-0">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title"><i class="fa-solid fa-bolt text-warning me-2"></i>Live Stock Audit Feed</h5>
+                                    <span class="badge bg-light text-dark border">Recent Movements</span>
+                                </div>
+                                <div class="table-responsive p-0">
+                                    <table class="table align-middle mb-0">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th style="width: 25%;">Time</th>
+                                                <th style="width: 25%;">Action</th>
+                                                <th style="width: 35%;">Item</th>
+                                                <th style="width: 15%;" class="text-end">Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentActivityBody">
+                                            <tr><td colspan="4" class="text-center py-3 text-muted">Loading live activity...</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1014,6 +1125,7 @@
         loadInventory();
         loadAlerts();
         loadHistory();
+        loadInventoryAnalytics();
     }
 
     function loadInventory() {
@@ -1122,6 +1234,7 @@
         fetch('http://localhost:8080/api/inventory-logs', { headers })
             .then(res => res.json())
             .then(data => {
+                renderLiveFeed(data);
                 const tbody = document.getElementById('historyTableBody');
                 tbody.innerHTML = '';
                 if(data.length === 0) {
@@ -1145,6 +1258,79 @@
                     `;
                 });
             });
+    }
+
+    function renderLiveFeed(logs) {
+        const feedBody = document.getElementById('recentActivityBody');
+        if (!feedBody) return;
+        if (!logs || logs.length === 0) {
+            feedBody.innerHTML = '<tr><td colspan="4" class="text-center py-3 text-muted">No inventory activity recorded yet.</td></tr>';
+            return;
+        }
+        feedBody.innerHTML = logs.slice(0, 5).map(log => {
+            let badgeClass = 'bg-primary';
+            let actionLabel = log.actionType ? log.actionType.replace('_', ' ') : 'LOG';
+            if (log.actionType === 'RESTOCK' || log.actionType === 'NEW_BATCH') badgeClass = 'bg-success';
+            else if (log.actionType === 'DAMAGED_GOODS') badgeClass = 'bg-danger';
+            else if (log.actionType === 'EXPIRED' || log.actionType === 'OBSOLETE') badgeClass = 'bg-warning text-dark';
+
+            const changeClass = log.quantityChange >= 0 ? 'text-success' : 'text-danger';
+            const sign = log.quantityChange > 0 ? '+' : '';
+            const timeStr = log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+
+            return `
+                <tr>
+                    <td><small class="text-muted">${timeStr}</small></td>
+                    <td><span class="badge ${badgeClass} text-uppercase" style="font-size: 0.72rem;">${actionLabel}</span></td>
+                    <td>
+                        <div class="fw-semibold text-truncate" style="max-width: 140px;">${log.productName || 'Product #' + log.productId}</div>
+                        <small class="text-muted">by ${log.staffUsername || 'Staff'}</small>
+                    </td>
+                    <td class="text-end fw-bold ${changeClass}">${sign}${log.quantityChange}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function loadInventoryAnalytics() {
+        fetch('http://localhost:8080/api/inventory-logs/analytics', { headers })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('statShipmentsCount').innerText = data.shipmentsCount || 0;
+                document.getElementById('statUnitsRestocked').innerText = `+${data.unitsRestocked || 0} units received`;
+
+                document.getElementById('statDamagedUnits').innerText = data.damagedUnits || 0;
+                document.getElementById('statDamagedEvents').innerText = `${data.damagedEvents || 0} incidents reported`;
+
+                document.getElementById('statExpiredUnits').innerText = data.expiredUnits || 0;
+                document.getElementById('statExpiredEvents').innerText = `${data.expiredEvents || 0} batches expired`;
+
+                document.getElementById('statTodayOps').innerText = data.todayOperations || 0;
+                document.getElementById('statTodayRestocked').innerText = `+${data.todayRestockedUnits || 0} restocked today`;
+
+                if (document.getElementById('statTodayRestockedVal')) {
+                    document.getElementById('statTodayRestockedVal').innerText = `+${data.todayRestockedUnits || 0}`;
+                }
+                if (document.getElementById('statTodayDamagedVal')) {
+                    document.getElementById('statTodayDamagedVal').innerText = `-${data.todayDamagedUnits || 0}`;
+                }
+                if (document.getElementById('statTodayExpiredVal')) {
+                    document.getElementById('statTodayExpiredVal').innerText = `-${data.todayExpiredUnits || 0}`;
+                }
+
+                const todayLosses = (data.todayDamagedUnits || 0) + (data.todayExpiredUnits || 0);
+                const statusEl = document.getElementById('inventoryHealthStatus');
+                if (statusEl) {
+                    if (todayLosses === 0) {
+                        statusEl.className = 'alert alert-success d-flex align-items-center mb-3 py-2 px-3';
+                        statusEl.innerHTML = '<i class="fa-solid fa-circle-check fs-5 me-2"></i><div><strong>Optimal Operations:</strong> No shrinkage/losses reported today.</div>';
+                    } else {
+                        statusEl.className = 'alert alert-warning d-flex align-items-center mb-3 py-2 px-3';
+                        statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation fs-5 me-2"></i><div><strong>Quality Notice:</strong> ${todayLosses} units logged as waste/damaged today.</div>`;
+                    }
+                }
+            })
+            .catch(err => console.error('Failed to load inventory analytics:', err));
     }
 
     // Add Product Form
