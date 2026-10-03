@@ -46,6 +46,9 @@ public class DiscountedProduct {
     @Column(name = "image_emoji")
     private String imageEmoji = "🛒";
 
+    @Column(name = "image_url")
+    private String imageUrl;
+
     /**
      * Default No-Arg Constructor (required by JPA).
      */
@@ -167,5 +170,13 @@ public class DiscountedProduct {
 
     public void setImageEmoji(String imageEmoji) {
         this.imageEmoji = imageEmoji;
+    }
+
+    public String getImageUrl() {
+        return this.imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 }

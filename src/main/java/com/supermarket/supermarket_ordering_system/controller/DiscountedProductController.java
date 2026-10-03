@@ -108,6 +108,7 @@ public class DiscountedProductController {
         existing.setStartDate(updated.getStartDate());
         existing.setProductId(updated.getProductId());
         existing.setImageEmoji(updated.getImageEmoji());
+        existing.setImageUrl(updated.getImageUrl());
 
         double discountedPrice = calculateDiscountedPrice(updated.getOriginalPrice(), updated.getDiscountPercentage());
         existing.setDiscountedPrice(discountedPrice);
