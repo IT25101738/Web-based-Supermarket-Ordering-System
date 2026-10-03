@@ -4,6 +4,7 @@ import com.supermarket.supermarket_ordering_system.model.CartItem;
 import com.supermarket.supermarket_ordering_system.model.Customer;
 import com.supermarket.supermarket_ordering_system.model.Notification;
 import com.supermarket.supermarket_ordering_system.model.Order;
+import com.supermarket.supermarket_ordering_system.model.OrderItem;
 import com.supermarket.supermarket_ordering_system.model.ProductInventory;
 import com.supermarket.supermarket_ordering_system.repository.CartItemRepository;
 import com.supermarket.supermarket_ordering_system.repository.CustomerRepository;
@@ -22,6 +23,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import com.supermarket.supermarket_ordering_system.model.DiscountedProduct;
+import com.supermarket.supermarket_ordering_system.repository.DiscountedProductRepository;
+
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,6 +55,7 @@ public class ShoppingCartController {
     private final OrderRepository orderRepository;
     private final NotificationRepository notificationRepository;
     private final PaymentStrategyFactory paymentStrategyFactory;
+    private final DiscountedProductRepository discountedProductRepository;
 
     private static final String UPLOAD_DIR = "uploads/receipts/";
 
@@ -60,13 +67,15 @@ public class ShoppingCartController {
                                   ProductInventoryRepository productInventoryRepository,
                                   OrderRepository orderRepository,
                                   NotificationRepository notificationRepository,
-                                  PaymentStrategyFactory paymentStrategyFactory) {
+                                  PaymentStrategyFactory paymentStrategyFactory,
+                                  DiscountedProductRepository discountedProductRepository) {
         this.cartItemRepository = cartItemRepository;
         this.customerRepository = customerRepository;
         this.productInventoryRepository = productInventoryRepository;
         this.orderRepository = orderRepository;
         this.notificationRepository = notificationRepository;
         this.paymentStrategyFactory = paymentStrategyFactory;
+        this.discountedProductRepository = discountedProductRepository;
     }
 
     /**
@@ -188,6 +197,14 @@ public class ShoppingCartController {
             return ResponseEntity.badRequest().body("Cart is empty");
         }
 
+        List<DiscountedProduct> activeDeals = discountedProductRepository.findCurrentlyActive(LocalDate.now());
+        Map<Long, Double> discountPriceMap = new HashMap<>();
+        for (DiscountedProduct dp : activeDeals) {
+            if (dp.getProductId() != null && dp.getDiscountedPrice() > 0) {
+                discountPriceMap.put(dp.getProductId(), dp.getDiscountedPrice());
+            }
+        }
+
         double totalAmount = 0.0;
         // Procedural loop: Verify stock and calculate total amount
         for (CartItem item : cartItems) {
@@ -195,11 +212,16 @@ public class ShoppingCartController {
             if (product.getStockQty() < item.getQuantity()) {
                 return ResponseEntity.badRequest().body("Product " + product.getName() + " is out of stock.");
             }
-            totalAmount = totalAmount + (product.getPrice() * item.getQuantity());
+            double effectivePrice = discountPriceMap.getOrDefault(product.getId(), product.getPrice());
+            totalAmount = totalAmount + (effectivePrice * item.getQuantity());
             // Deduct stock quantity
             product.setStockQty(product.getStockQty() - item.getQuantity());
             productInventoryRepository.save(product);
         }
+
+        // Add standard home delivery fee (LKR 300.00) or LKR 0.00 for Store Pickup
+        double deliveryFee = "home".equalsIgnoreCase(deliveryType) ? 300.0 : 0.0;
+        totalAmount += deliveryFee;
 
         String receiptFileName = null;
         if (receipt != null && !receipt.isEmpty()) {
@@ -228,7 +250,7 @@ public class ShoppingCartController {
             } else if ("home".equalsIgnoreCase(deliveryType)) {
                 chosenMethod = "Cash on Delivery";
             } else {
-                chosenMethod = "Card";
+                chosenMethod = "Pay at Store Counter";
             }
         }
 
@@ -243,6 +265,33 @@ public class ShoppingCartController {
 
         Order order = new Order(customer, totalAmount, deliveryType, address, receiptFileName);
         order.setPaymentMethod(strategy.getPaymentMethodName());
+        order.setCustomerPhone(customer.getContactNumber());
+        if (address != null && !address.trim().isEmpty()) {
+            order.setAddress(address.trim());
+        } else if (customer.getAddress() != null) {
+            order.setAddress(customer.getAddress().trim());
+        }
+
+        StringBuilder summaryBuilder = new StringBuilder();
+        for (CartItem item : cartItems) {
+            ProductInventory product = item.getProduct();
+            double effectivePrice = discountPriceMap.getOrDefault(product.getId(), product.getPrice());
+            OrderItem oi = new OrderItem(
+                order,
+                product.getId(),
+                product.getName(),
+                product.getCategory(),
+                item.getQuantity(),
+                effectivePrice,
+                effectivePrice * item.getQuantity(),
+                product.getImageUrl()
+            );
+            order.getOrderItems().add(oi);
+
+            if (summaryBuilder.length() > 0) summaryBuilder.append(", ");
+            summaryBuilder.append(product.getName()).append(" (x").append(item.getQuantity()).append(")");
+        }
+        order.setItemsSummary(summaryBuilder.toString());
         orderRepository.save(order);
 
         // Empty the cart after successful checkout

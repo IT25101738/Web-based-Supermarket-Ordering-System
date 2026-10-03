@@ -8,6 +8,9 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    html {
+      scrollbar-gutter: stable;
+    }
     * { font-family: 'Inter', sans-serif; }
     body { background: #f4f6fb; min-height: 100vh; }
 
@@ -15,26 +18,28 @@
     .navbar {
       background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
       padding: 14px 0;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
     }
-    .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; }
+    .navbar-brand { font-weight: 700; font-size: 1.4rem; color: #fff !important; text-decoration: none; letter-spacing: normal; }
     .nav-link-custom {
-      color: rgba(255,255,255,0.85) !important;
+      color: rgba(255,255,255,0.82) !important;
       font-weight: 500;
-      transition: color 0.2s;
-      text-decoration: none;
+      font-size: 0.92rem;
       padding: 6px 12px;
       border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+      text-decoration: none;
+      white-space: nowrap;
     }
     .nav-link-custom:hover, .nav-link-custom.active { color: #fff !important; background: rgba(255,255,255,0.15); }
-    .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+    .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; text-decoration: none; line-height: 1; }
     .cart-badge, .notif-badge {
       position: absolute;
       top: -8px;
-      right: -8px;
-      background: #ef4444;
+      right: -10px;
+      background: #2ec4b6;
       color: white;
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 700;
       border-radius: 50%;
       min-width: 18px;
@@ -42,16 +47,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 4px;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .notif-badge {
+      background: #ef4444;
     }
     .btn-logout {
       background: rgba(255,255,255,0.1);
       color: white;
       border: 1px solid rgba(255,255,255,0.25);
       border-radius: 8px;
+      font-size: 0.88rem;
+      padding: 0.25rem 0.5rem;
       transition: all 0.3s;
     }
-    .btn-logout:hover { background: rgba(231,29,54,0.85); color: white; border-color: transparent; }
+    .btn-logout:hover { background: rgba(220,38,38,0.85); color: white; border-color: transparent; }
 
     /* Page header */
     .page-header { padding: 2.5rem 0 1.5rem; }
@@ -167,7 +178,7 @@
           <i class="fas fa-shopping-cart"></i>
           <span class="cart-badge" id="cartBadge">0</span>
         </a>
-        <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+        <span class="text-white" id="greetingText" style="font-size:0.88rem; font-weight:500;"></span>
         <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
       </div>
     </div>
@@ -240,6 +251,7 @@
   }
 
   let cartData = [];
+  let discountMap = new Map();
 
   async function refreshNotifBadge() {
     if (!email) return;
@@ -302,17 +314,33 @@
     document.getElementById('checkoutBtn').disabled = false;
 
     col.innerHTML = cartData.map(item => {
-      const lineTotal = (item.product.price * item.quantity).toFixed(2);
+      const deal = discountMap.get(Number(item.product.id));
+      const hasDiscount = !!deal && typeof deal.discountedPrice === 'number' && deal.discountedPrice < item.product.price;
+      const unitPrice = hasDiscount ? deal.discountedPrice : item.product.price;
+      const origPrice = item.product.price;
+      const itemSavings = hasDiscount ? (origPrice - unitPrice) * item.quantity : 0;
+      const lineTotal = (unitPrice * item.quantity).toFixed(2);
+
+      const imgHtml = (item.product.imageUrl && item.product.imageUrl.trim() !== '')
+        ? `<img src="${item.product.imageUrl}" alt="${escHtml(item.product.name)}" class="rounded" style="width:50px; height:50px; object-fit:cover;">`
+        : `<div class="product-icon-wrap"><i class="fas fa-shopping-bag"></i></div>`;
+
+      const priceHtml = hasDiscount
+        ? `Unit price: <span class="fw-bold text-danger">${fmt(unitPrice)}</span> <span class="text-muted text-decoration-line-through small ms-1">${fmt(origPrice)}</span> <span class="badge bg-danger ms-1">-${Math.round(deal.discountPercentage)}%</span>`
+        : `Unit price: <span class="fw-semibold text-dark">${fmt(origPrice)}</span>`;
+
+      const lineTotalHtml = hasDiscount
+        ? `<div class="fw-bold text-danger fs-5">${fmt(lineTotal)}</div><div class="text-success small fw-semibold"><i class="fas fa-tag me-1"></i>Saved ${fmt(itemSavings)}</div>`
+        : `<div class="fw-bold text-primary fs-5">${fmt(lineTotal)}</div>`;
+
       return `
         <div class="cart-card card mb-3 p-3" id="card-${item.id}">
           <div class="d-flex align-items-center gap-3 flex-wrap">
-            <div class="product-icon-wrap">
-              <i class="fas fa-shopping-bag"></i>
-            </div>
+            ${imgHtml}
             <div class="flex-grow-1">
               <div class="fw-bold text-dark">${escHtml(item.product.name)}</div>
               <div class="text-muted small">${escHtml(item.product.category || 'General')}</div>
-              <div class="text-muted small">Unit price: <span class="fw-semibold text-dark">${fmt(item.product.price)}</span></div>
+              <div class="text-muted small">${priceHtml}</div>
             </div>
             <div class="d-flex flex-column align-items-end gap-2">
               <!-- Qty controls -->
@@ -326,7 +354,7 @@
                 </button>
               </div>
               <!-- Line total -->
-              <div class="fw-bold text-primary">${fmt(lineTotal)}</div>
+              ${lineTotalHtml}
               <!-- Remove -->
               <button class="btn btn-sm btn-remove" onclick="removeItem(${item.id})">
                 <i class="fas fa-trash me-1"></i>Remove
@@ -341,21 +369,67 @@
 
   function renderSummary() {
     const container = document.getElementById('summaryItems');
-    let total = 0;
+    let totalDiscounted = 0;
+    let totalOriginal = 0;
+    let totalSavings = 0;
+
     if (cartData.length === 0) {
       container.innerHTML = '<p class="text-muted small text-center">No items yet.</p>';
+      const existingSavings = document.getElementById('summarySavingsSection');
+      if (existingSavings) existingSavings.remove();
       document.getElementById('grandTotal').textContent = 'LKR 0.00';
       return;
     }
+
     container.innerHTML = cartData.map(item => {
-      const sub = item.product.price * item.quantity;
-      total += sub;
+      const deal = discountMap.get(Number(item.product.id));
+      const hasDiscount = !!deal && typeof deal.discountedPrice === 'number' && deal.discountedPrice < item.product.price;
+      const unitPrice = hasDiscount ? deal.discountedPrice : item.product.price;
+      const sub = unitPrice * item.quantity;
+      const origSub = item.product.price * item.quantity;
+
+      totalDiscounted += sub;
+      totalOriginal += origSub;
+
+      const promoBadge = hasDiscount
+        ? `<span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size:0.7rem;">-${Math.round(deal.discountPercentage)}%</span>`
+        : '';
+
       return `<div class="summary-item mb-2">
-        <span>${escHtml(item.product.name)} × ${item.quantity}</span>
-        <span class="fw-semibold">${fmt(sub)}</span>
+        <span>${escHtml(item.product.name)} × ${item.quantity} ${promoBadge}</span>
+        <span class="fw-semibold ${hasDiscount ? 'text-danger' : ''}">${fmt(sub)}</span>
       </div>`;
     }).join('');
-    document.getElementById('grandTotal').textContent = fmt(total);
+
+    totalSavings = Math.max(0, totalOriginal - totalDiscounted);
+
+    let savingsSection = document.getElementById('summarySavingsSection');
+    if (!savingsSection) {
+      savingsSection = document.createElement('div');
+      savingsSection.id = 'summarySavingsSection';
+      const divider = document.querySelector('.summary-divider');
+      divider.parentNode.insertBefore(savingsSection, divider);
+    }
+
+    if (totalSavings > 0) {
+      savingsSection.innerHTML = `
+        <div class="summary-item mb-2 text-muted">
+          <span>Original Subtotal</span>
+          <span class="text-decoration-line-through">${fmt(totalOriginal)}</span>
+        </div>
+        <div class="summary-item mb-2 text-success">
+          <span><i class="fas fa-tag me-1"></i>Promotional Savings</span>
+          <span class="fw-bold">- ${fmt(totalSavings)}</span>
+        </div>
+        <div class="alert alert-success d-flex align-items-center py-2 px-3 mb-2 rounded-3 small">
+          <i class="fas fa-coins me-2 fs-6"></i>
+          <div>You are saving <strong class="text-success">${fmt(totalSavings)}</strong> on this order!</div>
+        </div>`;
+    } else {
+      savingsSection.innerHTML = '';
+    }
+
+    document.getElementById('grandTotal').textContent = fmt(totalDiscounted);
   }
 
   function escHtml(str) {
@@ -366,9 +440,19 @@
   /* ── API ── */
   async function loadCart() {
     try {
-      const res = await fetch(`/api/cart/${encodeURIComponent(email)}`);
-      if (!res.ok) throw new Error(await res.text());
-      cartData = await res.json();
+      const [cartRes, discRes] = await Promise.all([
+        fetch(`/api/cart/${encodeURIComponent(email)}`),
+        fetch(`/api/discounts/active`)
+      ]);
+      if (!cartRes.ok) throw new Error(await cartRes.text());
+      cartData = await cartRes.json();
+      discountMap.clear();
+      if (discRes.ok) {
+        const deals = await discRes.json();
+        deals.forEach(d => {
+          if (d.productId) discountMap.set(Number(d.productId), d);
+        });
+      }
       renderCart();
     } catch (e) {
       document.getElementById('cartItemsCol').innerHTML =
@@ -411,13 +495,33 @@
     location.href = 'checkout.html';
   }
 
+  async function refreshNotifBadge() {
+    if (!customerEmail) return;
+    try {
+      const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+      if (res.ok) {
+        const data = await res.json();
+        const badge = document.getElementById('notifBadge');
+        if (badge) {
+          if (data.count > 0) {
+            badge.textContent = data.count > 99 ? '99+' : data.count;
+            badge.classList.remove('d-none');
+          } else {
+            badge.classList.add('d-none');
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   function logout() {
     localStorage.removeItem('customerEmail');
-    location.href = 'login.html';
+    location.href = 'index.html';
   }
 
   /* ── Init ── */
   loadCart();
+  refreshNotifBadge();
 </script>
 </body>
 </html>
