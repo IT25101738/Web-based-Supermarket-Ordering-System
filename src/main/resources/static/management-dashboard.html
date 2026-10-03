@@ -229,16 +229,115 @@
             </div>
         </div>
 
-        <!-- Recent Orders -->
-        <div class="section-card">
-            <div class="section-header">
-                <h6><i class="fas fa-history me-2 text-primary"></i>Recent Orders</h6>
+        <!-- Product & Customer Highlights -->
+        <div class="row g-3 mb-4">
+            <!-- Most Purchased Item -->
+            <div class="col-md-4">
+                <div class="section-card p-3 h-100 position-relative border-start border-4 border-success">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-success-subtle text-success border border-success px-2 py-1"><i class="fas fa-fire me-1"></i>Most Purchased</span>
+                        <small class="text-muted fw-semibold">Best Seller</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 pt-2" id="mostPurchasedCard">
+                        <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-muted border flex-shrink-0" style="width: 58px; height: 58px;" id="mostPurchasedImg">
+                            <i class="fas fa-shopping-basket fa-lg text-success"></i>
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <h6 class="mb-1 text-truncate fw-bold" id="mostPurchasedName">Loading...</h6>
+                            <div class="text-muted small mb-1 text-truncate" id="mostPurchasedCategory">-</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark border" id="mostPurchasedQty">0 sold</span>
+                                <span class="fw-bold text-success small" id="mostPurchasedRevenue">LKR 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
-                    <tbody id="recentOrdersBody"><tr><td colspan="6" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
-                </table>
+
+            <!-- Lowest Purchased Item -->
+            <div class="col-md-4">
+                <div class="section-card p-3 h-100 position-relative border-start border-4 border-warning">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-warning-subtle text-warning border border-warning px-2 py-1"><i class="fas fa-arrow-trend-down me-1"></i>Lowest Purchased</span>
+                        <small class="text-muted fw-semibold">Slow Mover</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 pt-2" id="lowestPurchasedCard">
+                        <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-muted border flex-shrink-0" style="width: 58px; height: 58px;" id="lowestPurchasedImg">
+                            <i class="fas fa-box-open fa-lg text-warning"></i>
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <h6 class="mb-1 text-truncate fw-bold" id="lowestPurchasedName">Loading...</h6>
+                            <div class="text-muted small mb-1 text-truncate" id="lowestPurchasedCategory">-</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark border" id="lowestPurchasedQty">0 sold</span>
+                                <span class="fw-bold text-muted small" id="lowestPurchasedRevenue">LKR 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Spending Customer -->
+            <div class="col-md-4">
+                <div class="section-card p-3 h-100 position-relative border-start border-4 border-primary">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="badge bg-primary-subtle text-primary border border-primary px-2 py-1"><i class="fas fa-crown me-1 text-warning"></i>Top Customer</span>
+                        <small class="text-muted fw-semibold">VIP Spender</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 pt-2" id="topCustomerCard">
+                        <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center text-primary flex-shrink-0 fw-bold fs-5" style="width: 58px; height: 58px;" id="topCustomerAvatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <h6 class="mb-1 text-truncate fw-bold" id="topCustomerName">Loading...</h6>
+                            <div class="text-muted small text-truncate mb-1" id="topCustomerEmail">-</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark border" id="topCustomerOrders">0 orders</span>
+                                <span class="fw-bold text-primary small" id="topCustomerSpent">LKR 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders & Customer Spending Behavior -->
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="section-card h-100 mb-0">
+                    <div class="section-header">
+                        <h6><i class="fas fa-history me-2 text-primary"></i>Recent Orders</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+                            <tbody id="recentOrdersBody"><tr><td colspan="6" class="text-center py-3 text-muted">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="section-card h-100 mb-0">
+                    <div class="section-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Customer Spending Behavior</h6>
+                        <span class="badge bg-light text-dark border">Top Spenders</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Customer</th>
+                                    <th>Orders</th>
+                                    <th class="text-end">Total Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customerSpendersBody">
+                                <tr><td colspan="4" class="text-center py-3 text-muted">Loading customer behavior...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -474,6 +573,81 @@
             document.getElementById('statProducts').textContent = data.totalProducts || 0;
             document.getElementById('statDiscounts').textContent = data.activeDiscounts || 0;
 
+            // Most Purchased Item
+            if (data.mostPurchasedItem && data.mostPurchasedItem.name) {
+                const mp = data.mostPurchasedItem;
+                document.getElementById('mostPurchasedName').textContent = mp.name;
+                document.getElementById('mostPurchasedCategory').textContent = mp.category ? `Category: ${mp.category}` : 'General';
+                document.getElementById('mostPurchasedQty').textContent = `${mp.unitsSold || 0} units sold`;
+                document.getElementById('mostPurchasedRevenue').textContent = fmtLKR(mp.revenue || 0);
+                if (mp.imageUrl && mp.imageUrl.trim()) {
+                    document.getElementById('mostPurchasedImg').innerHTML = `<img src="${mp.imageUrl}" alt="${mp.name}" class="rounded-3 w-100 h-100" style="object-fit: cover;">`;
+                }
+            } else {
+                document.getElementById('mostPurchasedName').textContent = 'No sales recorded yet';
+                document.getElementById('mostPurchasedCategory').textContent = 'Awaiting customer orders';
+                document.getElementById('mostPurchasedQty').textContent = '0 sold';
+                document.getElementById('mostPurchasedRevenue').textContent = fmtLKR(0);
+            }
+
+            // Lowest Purchased Item
+            if (data.lowestPurchasedItem && data.lowestPurchasedItem.name) {
+                const lp = data.lowestPurchasedItem;
+                document.getElementById('lowestPurchasedName').textContent = lp.name;
+                document.getElementById('lowestPurchasedCategory').textContent = lp.category ? `Category: ${lp.category}` : 'General';
+                document.getElementById('lowestPurchasedQty').textContent = `${lp.unitsSold || 0} units sold`;
+                document.getElementById('lowestPurchasedRevenue').textContent = fmtLKR(lp.revenue || 0);
+                if (lp.imageUrl && lp.imageUrl.trim()) {
+                    document.getElementById('lowestPurchasedImg').innerHTML = `<img src="${lp.imageUrl}" alt="${lp.name}" class="rounded-3 w-100 h-100" style="object-fit: cover;">`;
+                }
+            } else {
+                document.getElementById('lowestPurchasedName').textContent = 'No product found';
+                document.getElementById('lowestPurchasedCategory').textContent = 'Inventory empty';
+                document.getElementById('lowestPurchasedQty').textContent = '0 sold';
+                document.getElementById('lowestPurchasedRevenue').textContent = fmtLKR(0);
+            }
+
+            // Top Spending Customer
+            if (data.topCustomer && data.topCustomer.email) {
+                const tc = data.topCustomer;
+                document.getElementById('topCustomerName').textContent = tc.name || tc.email.split('@')[0];
+                document.getElementById('topCustomerEmail').textContent = tc.email;
+                document.getElementById('topCustomerOrders').textContent = `${tc.orderCount || 0} orders`;
+                document.getElementById('topCustomerSpent').textContent = fmtLKR(tc.totalSpent || 0);
+                const initial = (tc.name || tc.email).charAt(0).toUpperCase();
+                document.getElementById('topCustomerAvatar').textContent = initial;
+            } else {
+                document.getElementById('topCustomerName').textContent = 'No customers yet';
+                document.getElementById('topCustomerEmail').textContent = 'Awaiting orders';
+                document.getElementById('topCustomerOrders').textContent = '0 orders';
+                document.getElementById('topCustomerSpent').textContent = fmtLKR(0);
+            }
+
+            // Customer Spenders Leaderboard
+            const spendersTbody = document.getElementById('customerSpendersBody');
+            if (!data.topCustomers || !data.topCustomers.length) {
+                spendersTbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No customer order data yet</td></tr>';
+            } else {
+                spendersTbody.innerHTML = data.topCustomers.slice(0, 5).map((c, idx) => {
+                    let rankBadge = `<span class="badge bg-light text-dark border">#${idx + 1}</span>`;
+                    if (idx === 0) rankBadge = `<span class="badge bg-warning text-dark"><i class="fas fa-crown me-1"></i>1st</span>`;
+                    else if (idx === 1) rankBadge = `<span class="badge bg-secondary text-white">2nd</span>`;
+                    else if (idx === 2) rankBadge = `<span class="badge bg-info-subtle text-info-emphasis border">3rd</span>`;
+
+                    return `
+                        <tr>
+                            <td>${rankBadge}</td>
+                            <td>
+                                <div class="fw-semibold text-truncate" style="max-width: 150px;">${c.name || c.email.split('@')[0]}</div>
+                                <div class="text-muted small text-truncate" style="max-width: 150px;">${c.email}</div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">${c.orderCount} orders</span></td>
+                            <td class="text-end fw-bold text-primary">${fmtLKR(c.totalSpent)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
             const tbody = document.getElementById('recentOrdersBody');
             if (!data.recentOrders?.length) {
                 tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No orders yet</td></tr>';
@@ -629,12 +803,14 @@
         const pct = parseFloat(document.getElementById('discountPct').value);
         if (!pct || pct <= 0 || pct >= 100) { showToast('Discount must be between 1-99%.', 'bg-danger'); return; }
 
+        const discountedPrice = Math.round(selectedProduct.price * (1 - pct / 100) * 100) / 100;
         const payload = {
             name: selectedProduct.name,
             category: selectedProduct.category,
             description: selectedProduct.description,
             originalPrice: selectedProduct.price,
             discountPercentage: pct,
+            discountedPrice: discountedPrice,
             startDate: document.getElementById('discountStart').value,
             validUntil: document.getElementById('discountEnd').value,
             imageUrl: selectedProduct.imageUrl || '',

@@ -360,7 +360,19 @@
 
     document.getElementById('addDiscountForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const payload = { name:document.getElementById('addName').value, category:document.getElementById('addCategory').value, description:document.getElementById('addDescription').value, originalPrice:parseFloat(document.getElementById('addOriginalPrice').value), discountPercentage:parseFloat(document.getElementById('addDiscountPct').value), validUntil:document.getElementById('addValidUntil').value, imageEmoji:document.getElementById('addEmoji').value };
+        const origPrice = parseFloat(document.getElementById('addOriginalPrice').value) || 0;
+        const pct = parseFloat(document.getElementById('addDiscountPct').value) || 0;
+        const discountedPrice = Math.round(origPrice * (1 - pct / 100) * 100) / 100;
+        const payload = { 
+            name: document.getElementById('addName').value, 
+            category: document.getElementById('addCategory').value, 
+            description: document.getElementById('addDescription').value, 
+            originalPrice: origPrice, 
+            discountPercentage: pct, 
+            discountedPrice: discountedPrice,
+            validUntil: document.getElementById('addValidUntil').value, 
+            imageEmoji: document.getElementById('addEmoji').value 
+        };
         await fetch(`${API}/api/discounts`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
         bootstrap.Modal.getInstance(document.getElementById('addDiscountModal')).hide();
         e.target.reset();
@@ -383,7 +395,19 @@
     document.getElementById('editDiscountForm').addEventListener('submit', async e => {
         e.preventDefault();
         const id = document.getElementById('editId').value;
-        const payload = { name:document.getElementById('editName').value, category:document.getElementById('editCategory').value, description:document.getElementById('editDescription').value, originalPrice:parseFloat(document.getElementById('editOriginalPrice').value), discountPercentage:parseFloat(document.getElementById('editDiscountPct').value), validUntil:document.getElementById('editValidUntil').value, imageEmoji:document.getElementById('editEmoji').value };
+        const origPrice = parseFloat(document.getElementById('editOriginalPrice').value) || 0;
+        const pct = parseFloat(document.getElementById('editDiscountPct').value) || 0;
+        const discountedPrice = Math.round(origPrice * (1 - pct / 100) * 100) / 100;
+        const payload = { 
+            name: document.getElementById('editName').value, 
+            category: document.getElementById('editCategory').value, 
+            description: document.getElementById('editDescription').value, 
+            originalPrice: origPrice, 
+            discountPercentage: pct, 
+            discountedPrice: discountedPrice,
+            validUntil: document.getElementById('editValidUntil').value, 
+            imageEmoji: document.getElementById('editEmoji').value 
+        };
         await fetch(`${API}/api/discounts/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) });
         bootstrap.Modal.getInstance(document.getElementById('editDiscountModal')).hide();
         showToast('Promotion updated!', 'bg-primary');

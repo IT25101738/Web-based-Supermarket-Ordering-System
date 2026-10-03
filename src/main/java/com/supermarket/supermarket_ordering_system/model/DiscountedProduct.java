@@ -23,13 +23,13 @@ public class DiscountedProduct {
     private String description;
 
     @Column(name = "original_price")
-    private double originalPrice;
+    private Double originalPrice = 0.0;
 
     @Column(name = "discount_percentage")
-    private double discountPercentage;
+    private Double discountPercentage = 0.0;
 
     @Column(name = "discounted_price")
-    private double discountedPrice;
+    private Double discountedPrice = 0.0;
 
     @Column(name = "valid_until")
     private LocalDate validUntil;
@@ -59,14 +59,14 @@ public class DiscountedProduct {
     /**
      * Parameterized Constructor.
      */
-    public DiscountedProduct(String name, String category, String description, double originalPrice, double discountPercentage, double discountedPrice, LocalDate startDate, LocalDate validUntil, Long productId, String imageEmoji) {
+    public DiscountedProduct(String name, String category, String description, Double originalPrice, Double discountPercentage, Double discountedPrice, LocalDate startDate, LocalDate validUntil, Long productId, String imageEmoji) {
         super();
         this.name = name;
         this.category = category;
         this.description = description;
-        this.originalPrice = originalPrice;
-        this.discountPercentage = discountPercentage;
-        this.discountedPrice = discountedPrice;
+        this.originalPrice = originalPrice != null ? originalPrice : 0.0;
+        this.discountPercentage = discountPercentage != null ? discountPercentage : 0.0;
+        this.discountedPrice = discountedPrice != null ? discountedPrice : 0.0;
         this.startDate = startDate;
         this.validUntil = validUntil;
         this.productId = productId;
@@ -109,27 +109,27 @@ public class DiscountedProduct {
     }
 
     public double getOriginalPrice() {
-        return this.originalPrice;
+        return this.originalPrice != null ? this.originalPrice : 0.0;
     }
 
-    public void setOriginalPrice(double originalPrice) {
-        this.originalPrice = originalPrice;
+    public void setOriginalPrice(Double originalPrice) {
+        this.originalPrice = originalPrice != null ? originalPrice : 0.0;
     }
 
     public double getDiscountPercentage() {
-        return this.discountPercentage;
+        return this.discountPercentage != null ? this.discountPercentage : 0.0;
     }
 
-    public void setDiscountPercentage(double discountPercentage) {
-        this.discountPercentage = discountPercentage;
+    public void setDiscountPercentage(Double discountPercentage) {
+        this.discountPercentage = discountPercentage != null ? discountPercentage : 0.0;
     }
 
     public double getDiscountedPrice() {
-        return this.discountedPrice;
+        return this.discountedPrice != null ? this.discountedPrice : 0.0;
     }
 
-    public void setDiscountedPrice(double discountedPrice) {
-        this.discountedPrice = discountedPrice;
+    public void setDiscountedPrice(Double discountedPrice) {
+        this.discountedPrice = discountedPrice != null ? discountedPrice : 0.0;
     }
 
     public LocalDate getValidUntil() {

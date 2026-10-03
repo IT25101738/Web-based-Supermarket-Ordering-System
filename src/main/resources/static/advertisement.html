@@ -8,10 +8,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        html {
+            scrollbar-gutter: stable;
+        }
         :root { --accent-blue: #4361ee; --accent-teal: #2ec4b6; }
         body { font-family: 'Inter', sans-serif; background: #f8f9fa; min-height: 100vh; display: flex; flex-direction: column; }
 
-        /* Public Navigation Bar */
+        /* Navigation Bar */
         .navbar {
             background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
             padding: 14px 0;
@@ -21,20 +24,21 @@
             font-weight: 700;
             font-size: 1.4rem;
             color: white !important;
-            letter-spacing: -0.5px;
+            letter-spacing: normal;
         }
         .nav-link-custom {
-            color: rgba(255,255,255,0.85) !important;
+            color: rgba(255,255,255,0.82) !important;
             font-weight: 500;
             font-size: 0.92rem;
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 8px;
-            transition: all 0.2s;
+            transition: background 0.2s, color 0.2s;
             text-decoration: none;
+            white-space: nowrap;
         }
         .nav-link-custom:hover, .nav-link-custom.active {
             color: white !important;
-            background: rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.15);
         }
         .btn-auth {
             border-radius: 8px;
@@ -61,6 +65,46 @@
         .btn-auth-reg:hover {
             background: #25a195;
             color: white;
+        }
+        .cart-icon-wrap, .notif-icon-wrap {
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            line-height: 1;
+        }
+        .cart-badge, .notif-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: #2ec4b6;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+            line-height: 1;
+        }
+        .notif-badge {
+            background: #ef4444;
+        }
+        .btn-logout {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            padding: 0.25rem 0.5rem;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: rgba(220,38,38,0.85);
+            color: white;
+            border-color: transparent;
         }
 
         /* Ad Carousel Section */
@@ -258,20 +302,20 @@
 </head>
 <body>
 
-<!-- Public Navbar (No logged-in state displayed on Offers page) -->
+<!-- Navigation Bar (Adapts between Guest and Logged-in Customer) -->
 <nav class="navbar navbar-expand-lg">
     <div class="container">
-        <a class="navbar-brand" href="index.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
+        <a class="navbar-brand" id="brandLink" href="index.html"><i class="fas fa-shopping-basket me-2"></i>SmartMart</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
             <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
         </button>
         <div class="collapse navbar-collapse" id="navMenu">
-            <ul class="navbar-nav ms-4 gap-1">
+            <ul class="navbar-nav ms-4 gap-1" id="navLinksList">
                 <li class="nav-item"><a class="nav-link-custom" href="index.html">Home</a></li>
                 <li class="nav-item"><a class="nav-link-custom" href="catalog.html">Catalog</a></li>
                 <li class="nav-item"><a class="nav-link-custom active" href="advertisement.html">Offers</a></li>
             </ul>
-            <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="ms-auto d-flex align-items-center gap-3" id="navRightSection">
                 <a href="login.html" class="btn btn-auth btn-auth-login">Login</a>
                 <a href="register.html" class="btn btn-auth btn-auth-reg">Register</a>
             </div>
@@ -344,10 +388,99 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const API = 'http://localhost:8080';
+    const customerEmail = localStorage.getItem('customerEmail');
+    const isLoggedIn = !!customerEmail;
 
-    // Direct all guest offer clicks to login page
-    function redirectToLogin() {
-        window.location.href = 'login.html';
+    // Check auth and adapt UI if customer is logged in
+    if (isLoggedIn) {
+        // Adapt Brand Link
+        const brandLink = document.getElementById('brandLink');
+        if (brandLink) brandLink.href = 'customer-dashboard.html';
+
+        // Adapt Nav Links
+        const navLinksList = document.getElementById('navLinksList');
+        if (navLinksList) {
+            navLinksList.innerHTML = `
+                <li class="nav-item"><a class="nav-link-custom" href="customer-dashboard.html">Shop</a></li>
+                <li class="nav-item"><a class="nav-link-custom active" href="advertisement.html">Deals</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="favorites.html">My Favorites</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-orders.html">My Orders</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="complaint.html">Support</a></li>
+                <li class="nav-item"><a class="nav-link-custom" href="my-profile.html">Profile</a></li>
+            `;
+        }
+
+        // Adapt Right Auth Section
+        const navRightSection = document.getElementById('navRightSection');
+        if (navRightSection) {
+            const username = customerEmail.split('@')[0];
+            navRightSection.innerHTML = `
+                <a href="notifications.html" class="text-white notif-icon-wrap" title="Notifications" style="font-size:1.15rem;">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge d-none" id="notifBadge">0</span>
+                </a>
+                <a href="cart.html" class="text-white cart-icon-wrap" title="Cart" style="font-size:1.15rem;">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <span class="text-white" id="greetingText" style="font-size:0.88rem; font-weight:500;">Hi, ${username}</span>
+                <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
+            `;
+        }
+
+        // Adapt fallback carousel banner button & link
+        const fallbackBanner = document.querySelector('#adSlides .carousel-banner-fallback');
+        if (fallbackBanner) {
+            const link = fallbackBanner.closest('a');
+            if (link) link.href = 'customer-dashboard.html';
+            const btn = fallbackBanner.querySelector('.btn');
+            if (btn) btn.innerHTML = 'Shop Now <i class="fas fa-arrow-right ms-1"></i>';
+        }
+
+        // Adapt hero badge
+        const heroBadge = document.querySelector('.hero-badge');
+        if (heroBadge) {
+            heroBadge.innerHTML = `<i class="fas fa-check-circle me-2"></i>Welcome! Exclusive promotional discounts applied automatically`;
+        }
+
+        // Refresh cart & notification badges
+        refreshCartBadge();
+        refreshNotifBadge();
+    }
+
+    function logout() {
+        localStorage.removeItem('customerEmail');
+        window.location.href = 'index.html';
+    }
+
+    async function refreshCartBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`${API}/api/cart/${encodeURIComponent(customerEmail)}`);
+            if (!res.ok) return;
+            const items = await res.json();
+            const b = document.getElementById('cartBadge');
+            if (b) b.textContent = Array.isArray(items) ? items.length : 0;
+        } catch (_) {}
+    }
+
+    async function refreshNotifBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`${API}/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+            if (res.ok) {
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+        } catch (_) {}
     }
 
     function formatDate(d) {
@@ -383,11 +516,13 @@
                 `<button type="button" data-bs-target="#adCarousel" data-bs-slide-to="${i}" ${i === 0 ? 'class="active"' : ''}></button>`
             ).join('');
 
+            const targetLink = isLoggedIn ? 'customer-dashboard.html' : 'login.html';
+            const btnText = isLoggedIn ? 'Shop Deals' : 'Shop Now';
             slides.innerHTML = ads.map((ad, i) => `
                 <div class="carousel-item ${i === 0 ? 'active' : ''}">
-                    <a href="login.html" title="Click to log in and shop">
+                    <a href="${targetLink}" title="Click to view and shop">
                         <img src="${ad.imageUrl}" class="d-block w-100" alt="${ad.title || 'SmartMart Promotion'}"
-                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'carousel-banner-fallback\\'><div class=\\'text-center\\'><span class=\\'badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold fs-6\\'>PROMOTION</span><h2 class=\\'display-6 fw-bold mb-2\\'>${ad.title || 'Special Supermarket Offer'}</h2><p class=\\'lead mb-3\\'>Click to log in and start shopping</p><span class=\\'btn btn-light fw-bold px-4 py-2 rounded-pill text-primary\\'>Shop Now <i class=\\'fas fa-arrow-right ms-1\\'></i></span></div></div>';">
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'carousel-banner-fallback\\'><div class=\\'text-center\\'><span class=\\'badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold fs-6\\'>PROMOTION</span><h2 class=\\'display-6 fw-bold mb-2\\'>${ad.title || 'Special Supermarket Offer'}</h2><p class=\\'lead mb-3\\'>Special discounts on fresh produce and daily groceries</p><span class=\\'btn btn-light fw-bold px-4 py-2 rounded-pill text-primary\\'>${btnText} <i class=\\'fas fa-arrow-right ms-1\\'></i></span></div></div>';">
                     </a>
                     ${ad.title ? `<div class="carousel-caption d-none d-md-block"><h5>${ad.title}</h5></div>` : ''}
                 </div>`).join('');
@@ -417,6 +552,7 @@
                 return;
             }
 
+            const targetLink = isLoggedIn ? 'customer-dashboard.html' : 'login.html';
             grid.innerHTML = deals.map(deal => {
                 let imgHtml = '';
                 if (deal.imageUrl && deal.imageUrl.trim() !== '') {
@@ -433,14 +569,15 @@
                             ${imgHtml}
                         </div>
                         <div class="deal-card-body">
-                            <div class="deal-name">${deal.name}</div>
+                            <div class="deal-name" title="${deal.name}">${deal.name}</div>
                             <div class="deal-category"><i class="fas fa-tag me-1"></i>${deal.category || 'General'}</div>
+                            ${deal.description && deal.description.trim() !== '' ? `<div class="text-muted mb-2" style="font-size:0.82rem; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.2em;" title="${deal.description}">${deal.description}</div>` : '<div style="min-height:2.2em;"></div>'}
                             <div class="price-section">
                                 <span class="price-original">LKR ${parseFloat(deal.originalPrice || 0).toFixed(2)}</span>
                                 <span class="price-discounted">LKR ${parseFloat(deal.discountedPrice || 0).toFixed(2)}</span>
                             </div>
                             <div class="valid-until"><i class="fas fa-calendar-alt me-1"></i>Valid until ${formatDate(deal.validUntil)}</div>
-                            <a href="login.html" class="btn-shop">
+                            <a href="${targetLink}" class="btn-shop">
                                 <i class="fas fa-shopping-cart"></i>Shop Now
                             </a>
                         </div>
