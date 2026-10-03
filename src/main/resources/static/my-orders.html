@@ -8,6 +8,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        html {
+            scrollbar-gutter: stable;
+        }
         :root {
             --primary-dark: #1a1a2e;
             --accent-blue: #4361ee;
@@ -27,36 +30,42 @@
         /* ── Navbar ── */
         .navbar {
             background: linear-gradient(135deg, #1a1a2e 0%, #4361ee 100%);
-            padding: 16px 0;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 14px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
         }
         .navbar-brand {
             font-weight: 700;
             font-size: 1.4rem;
             color: white !important;
-            letter-spacing: -0.5px;
+            letter-spacing: normal;
         }
         .nav-link-custom {
-            color: rgba(255,255,255,0.75) !important;
+            color: rgba(255,255,255,0.82) !important;
             font-weight: 500;
             font-size: 0.92rem;
-            padding: 8px 14px;
+            padding: 6px 12px;
             border-radius: 8px;
-            transition: all 0.2s;
+            transition: background 0.2s, color 0.2s;
             text-decoration: none;
+            white-space: nowrap;
         }
         .nav-link-custom:hover, .nav-link-custom.active {
             color: white !important;
-            background: rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.15);
         }
-        .cart-icon-wrap, .notif-icon-wrap { position: relative; cursor: pointer; }
+        .cart-icon-wrap, .notif-icon-wrap {
+            position: relative;
+            cursor: pointer;
+            text-decoration: none;
+            line-height: 1;
+        }
         .cart-badge, .notif-badge {
             position: absolute;
             top: -8px;
-            right: -8px;
-            background: #ef4444;
+            right: -10px;
+            background: #2ec4b6;
             color: white;
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 700;
             border-radius: 50%;
             min-width: 18px;
@@ -64,23 +73,25 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0 4px;
+            padding: 0 3px;
+            line-height: 1;
         }
-
+        .notif-badge {
+            background: #ef4444;
+        }
         .btn-logout {
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.25);
             border-radius: 8px;
-            padding: 0.4rem 1rem;
-            font-weight: 500;
-            transition: all 0.2s;
+            font-size: 0.88rem;
+            padding: 0.25rem 0.5rem;
+            transition: all 0.3s;
         }
-
         .btn-logout:hover {
-            background: rgba(255,255,255,0.25);
-            color: #fff;
-            border-color: rgba(255,255,255,0.5);
+            background: rgba(220,38,38,0.85);
+            color: white;
+            border-color: transparent;
         }
 
         .bell-btn {
@@ -331,7 +342,7 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
-                <span class="text-white fw-500" id="greetingText" style="font-size:0.88rem;"></span>
+                <span class="text-white" id="greetingText" style="font-size:0.88rem; font-weight:500;"></span>
                 <button class="btn btn-logout btn-sm" id="logoutBtn" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</button>
             </div>
         </div>
@@ -363,6 +374,33 @@
     </div>
 
     <div id="ordersContainer"></div>
+</div>
+
+<!-- Customer Invoice Modal -->
+<div class="modal fade" id="customerInvoiceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom py-3 px-4 bg-light rounded-top-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="badge bg-primary fs-6 p-2 rounded-3"><i class="fas fa-receipt"></i></div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="invModalId">Order #Invoice</h5>
+                        <small class="text-muted" id="invModalDate"></small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span id="invModalStatusBadge"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div class="modal-body p-4" id="invModalBody">
+                <!-- Injected via JavaScript -->
+            </div>
+            <div class="modal-footer border-top py-2 px-4 bg-light rounded-bottom-4 justify-content-end">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Bootstrap JS -->
@@ -464,16 +502,75 @@
             </div>`;
     }
 
+    let myOrdersList = [];
+
     // ── Render one order card ─────────────────────────────────────────────────
     function renderCard(order) {
         const customer = order.customer || {};
-        const deliveryIcon = order.deliveryType === 'Delivery'
-            ? '<i class="fas fa-truck info-pill-icon"></i>'
-            : '<i class="fas fa-store info-pill-icon"></i>';
+        const isDelivery = (order.deliveryType === 'home' || order.deliveryType === 'Delivery');
+        const deliveryLabel = isDelivery ? 'Home Delivery' : 'Store Pickup';
+        const deliveryIcon = isDelivery ? 'fa-truck text-primary' : 'fa-store text-success';
+        const phone = order.customerPhone || customer.contactNumber || 'N/A';
+        const address = order.address || customer.address || (isDelivery ? 'Delivery address not specified' : 'Store Pickup (Ready at Counter)');
+        const paymentMethod = order.paymentMethod || 'Bank Transfer';
+        const deliveryFee = isDelivery ? 300.00 : 0.00;
 
-        const addressPill = (order.deliveryType === 'Delivery' && order.address)
-            ? `<span class="info-pill"><i class="fas fa-map-marker-alt"></i>${order.address}</span>`
-            : '';
+        const addressPill = isDelivery
+            ? `<span class="info-pill"><i class="fas fa-map-marker-alt text-danger"></i>${address}</span>`
+            : `<span class="info-pill text-muted"><i class="fas fa-clock text-info"></i>Ready for Counter Pickup</span>`;
+
+        const phonePill = `<span class="info-pill"><i class="fas fa-phone-alt text-secondary"></i>${phone}</span>`;
+        const paymentPill = `<span class="info-pill"><i class="fas fa-credit-card text-primary"></i><strong>Payment:</strong> ${paymentMethod}</span>`;
+
+        let receiptPill = '';
+        if (order.receiptFileName) {
+            receiptPill = `
+                <a href="/uploads/receipts/${order.receiptFileName}" target="_blank" class="btn btn-sm btn-outline-success rounded-pill py-1 px-3 me-2" style="font-size:0.78rem;">
+                    <i class="fas fa-file-invoice me-1"></i>View Bank Slip
+                </a>
+            `;
+        }
+
+        const items = order.orderItems || [];
+        let itemsHtml = '';
+        if (items.length > 0) {
+            itemsHtml = items.map(it => `
+                <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        ${it.imageUrl 
+                            ? `<img src="${it.imageUrl}" class="rounded-2" style="width:42px;height:42px;object-fit:cover;" onerror="this.outerHTML='<div class=\\'rounded-2 bg-white border d-flex align-items-center justify-content-center\\' style=\\'width:42px;height:42px;\\'><i class=\\'fas fa-shopping-basket text-muted\\'></i></div>'">`
+                            : `<div class="rounded-2 bg-white border d-flex align-items-center justify-content-center" style="width:42px;height:42px;"><i class="fas fa-shopping-basket text-muted"></i></div>`
+                        }
+                        <div>
+                            <div class="fw-semibold text-dark small mb-0">${it.productName}</div>
+                            <span class="badge bg-secondary-subtle text-secondary" style="font-size:0.68rem;">${it.productCategory || 'Item'}</span>
+                            <span class="text-muted small ms-2">LKR ${it.unitPrice.toFixed(2)} × ${it.quantity}</span>
+                        </div>
+                    </div>
+                    <div class="fw-bold small text-dark">LKR ${it.totalPrice.toFixed(2)}</div>
+                </div>
+            `).join('');
+        } else if (order.itemsSummary) {
+            itemsHtml = `
+                <div class="py-2 text-muted small">
+                    <i class="fas fa-box text-primary me-2"></i><strong>Items Summary:</strong> ${order.itemsSummary}
+                </div>
+            `;
+        } else {
+            itemsHtml = `
+                <div class="py-2 text-muted small">
+                    <i class="fas fa-box text-primary me-2"></i>SmartMart Grocery Package (Total: LKR ${order.totalAmount.toFixed(2)})
+                </div>
+            `;
+        }
+
+        let calculatedSubtotal = 0;
+        if (items.length > 0) {
+            calculatedSubtotal = items.reduce((acc, it) => acc + (it.totalPrice || 0), 0);
+        } else {
+            calculatedSubtotal = Math.max(0, order.totalAmount - (isDelivery ? deliveryFee : 0));
+        }
+        const grandTotal = Math.max(order.totalAmount, calculatedSubtotal + deliveryFee);
 
         return `
         <div class="order-card">
@@ -482,28 +579,162 @@
                     <div class="order-id"><i class="fas fa-hashtag me-1 opacity-50"></i>Order #${order.id}</div>
                     <div class="order-date"><i class="fas fa-calendar-alt me-1"></i>${formatDate(order.orderDate)}</div>
                 </div>
-                <div>${statusBadge(order.status)}</div>
+                <div class="d-flex align-items-center gap-2">
+                    ${statusBadge(order.status)}
+                    <button class="btn btn-sm btn-outline-primary rounded-pill py-1 px-3" style="font-size:0.78rem;" onclick="viewCustomerInvoice(${order.id})">
+                        <i class="fas fa-receipt me-1"></i>Invoice
+                    </button>
+                </div>
             </div>
             <div class="order-card-body">
-                <div class="row align-items-center">
+                <div class="row align-items-center mb-2">
                     <div class="col-md-8">
-                        <div class="mb-2">
+                        <div class="d-flex flex-wrap align-items-center">
                             <span class="info-pill">
-                                ${order.deliveryType === 'Delivery'
-                                    ? '<i class="fas fa-truck"></i>Home Delivery'
-                                    : '<i class="fas fa-store"></i>Store Pickup'}
+                                <i class="fas ${deliveryIcon}"></i><strong>${deliveryLabel}</strong>
                             </span>
                             ${addressPill}
+                            ${phonePill}
+                            ${paymentPill}
                         </div>
                     </div>
-                    <div class="col-md-4 text-md-end">
+                    <div class="col-md-4 text-md-end mt-2 mt-md-0">
                         <div class="amount-label">Total Amount</div>
-                        <div class="amount-display">LKR ${order.totalAmount.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+                        <div class="amount-display">LKR ${grandTotal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
                     </div>
                 </div>
+
                 ${buildProgressTracker(order.status)}
+
+                <!-- Ordered items breakdown card -->
+                <div class="mt-3 p-3 bg-light rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small text-dark">
+                            <i class="fas fa-shopping-basket text-primary me-2"></i>Ordered Items (${items.length || 1})
+                        </span>
+                        <div>
+                            ${receiptPill}
+                        </div>
+                    </div>
+                    <div class="items-list">
+                        ${itemsHtml}
+                    </div>
+                </div>
             </div>
         </div>`;
+    }
+
+    function viewCustomerInvoice(id) {
+        const o = myOrdersList.find(x => x.id === id);
+        if (!o) return;
+
+        document.getElementById('invModalId').innerText = `Order #${o.id} Invoice`;
+        document.getElementById('invModalDate').innerText = `Order Date: ${formatDate(o.orderDate)}`;
+        document.getElementById('invModalStatusBadge').innerHTML = statusBadge(o.status);
+
+        const isDelivery = (o.deliveryType === 'home' || o.deliveryType === 'Delivery');
+        const phone = o.customerPhone || o.customer?.contactNumber || 'N/A';
+        const address = o.address || o.customer?.address || (isDelivery ? 'N/A' : 'Store Pickup');
+        const deliveryFee = isDelivery ? 300.00 : 0.00;
+        const items = o.orderItems || [];
+
+        let calculatedSubtotal = 0;
+        if (items.length > 0) {
+            calculatedSubtotal = items.reduce((acc, it) => acc + (it.totalPrice || 0), 0);
+        } else {
+            calculatedSubtotal = Math.max(0, o.totalAmount - (isDelivery ? deliveryFee : 0));
+        }
+
+        const grandTotal = Math.max(o.totalAmount, calculatedSubtotal + deliveryFee);
+
+        let itemsRows = '';
+        if (items.length > 0) {
+            itemsRows = items.map((it, idx) => `
+                <tr>
+                    <td class="text-muted small">${idx + 1}</td>
+                    <td>
+                        <div class="fw-semibold small">${it.productName}</div>
+                        <span class="badge bg-light text-muted border" style="font-size:0.65rem;">${it.productCategory || 'Item'}</span>
+                    </td>
+                    <td class="text-center small">LKR ${it.unitPrice.toFixed(2)}</td>
+                    <td class="text-center small fw-semibold">x${it.quantity}</td>
+                    <td class="text-end small fw-bold">LKR ${it.totalPrice.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        } else if (o.itemsSummary) {
+            itemsRows = `
+                <tr>
+                    <td class="text-muted small">1</td>
+                    <td colspan="3"><div class="fw-semibold small">${o.itemsSummary}</div></td>
+                    <td class="text-end small fw-bold">LKR ${calculatedSubtotal.toFixed(2)}</td>
+                </tr>
+            `;
+        } else {
+            itemsRows = `
+                <tr>
+                    <td class="text-muted small">1</td>
+                    <td colspan="3"><div class="fw-semibold small">Grocery Package</div></td>
+                    <td class="text-end small fw-bold">LKR ${calculatedSubtotal.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+
+        document.getElementById('invModalBody').innerHTML = `
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <div class="fw-bold small text-primary mb-1"><i class="fas fa-user me-1"></i> Customer</div>
+                        <div class="small fw-semibold text-dark">${o.customer?.name || 'Customer'}</div>
+                        <div class="small text-muted">${o.customer?.email || ''}</div>
+                        <div class="small text-muted mt-1"><i class="fas fa-phone me-1"></i>${phone}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <div class="fw-bold small text-primary mb-1"><i class="fas fa-truck me-1"></i> Fulfillment & Payment</div>
+                        <div class="small"><strong>Type:</strong> ${isDelivery ? 'Home Delivery' : 'Store Pickup'}</div>
+                        <div class="small"><strong>${isDelivery ? 'Address:' : 'Pickup:'}</strong> ${address}</div>
+                        <div class="small"><strong>Payment:</strong> ${o.paymentMethod || 'Bank Transfer'}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive border rounded-3 mb-3">
+                <table class="table table-sm table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Item</th>
+                            <th class="text-center">Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsRows}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <div style="min-width: 250px;">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Subtotal:</span>
+                        <span>LKR ${calculatedSubtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>${isDelivery ? 'Delivery Fee:' : 'Store Pickup:'}</span>
+                        <span>${isDelivery ? 'LKR ' + deliveryFee.toFixed(2) : 'FREE'}</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-6 text-primary pt-2 border-top">
+                        <span>Grand Total:</span>
+                        <span>LKR ${grandTotal.toFixed(2)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        new bootstrap.Modal(document.getElementById('customerInvoiceModal')).show();
     }
 
     // ── Fetch & render orders ─────────────────────────────────────────────────
@@ -517,14 +748,14 @@
                 return;
             }
 
-            const orders = await res.json();
-            if (!orders || orders.length === 0) {
+            myOrdersList = await res.json();
+            if (!myOrdersList || myOrdersList.length === 0) {
                 document.getElementById('emptyState').classList.remove('d-none');
                 return;
             }
 
             const container = document.getElementById('ordersContainer');
-            container.innerHTML = orders.map(renderCard).join('');
+            container.innerHTML = myOrdersList.map(renderCard).join('');
         } catch (err) {
             document.getElementById('loadingSpinner').classList.add('d-none');
             document.getElementById('emptyState').classList.remove('d-none');
@@ -532,12 +763,44 @@
         }
     }
 
+    async function refreshCartBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/cart/${encodeURIComponent(customerEmail)}`);
+            if (!res.ok) return;
+            const items = await res.json();
+            const b = document.getElementById('cartBadge');
+            if (b) b.textContent = Array.isArray(items) ? items.length : 0;
+        } catch (_) {}
+    }
+
+    async function refreshNotifBadge() {
+        if (!customerEmail) return;
+        try {
+            const res = await fetch(`http://localhost:8080/api/notifications/${encodeURIComponent(customerEmail)}/unread-count`);
+            if (res.ok) {
+                const data = await res.json();
+                const badge = document.getElementById('notifBadge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count > 99 ? '99+' : data.count;
+                        badge.classList.remove('d-none');
+                    } else {
+                        badge.classList.add('d-none');
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+
     function logout() {
         localStorage.removeItem('customerEmail');
-        window.location.href = 'login.html';
+        window.location.href = 'index.html';
     }
 
     loadOrders();
+    refreshCartBadge();
+    refreshNotifBadge();
 </script>
 </body>
 </html>

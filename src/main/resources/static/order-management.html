@@ -224,6 +224,33 @@
     </div>
 </div>
 
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom py-3 px-4 bg-light rounded-top-4">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="badge bg-primary fs-6 p-2 rounded-3"><i class="fas fa-file-invoice"></i></div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="modalOrderId">Order #Details</h5>
+                        <small class="text-muted" id="modalOrderDate"></small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span id="modalOrderStatusBadge"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div class="modal-body p-4" id="modalOrderBody">
+                <!-- Injected via JavaScript -->
+            </div>
+            <div class="modal-footer border-top py-2 px-4 bg-light rounded-bottom-4 justify-content-end">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Toast -->
 <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div id="actionToast" class="toast align-items-center border-0" role="alert">
@@ -310,26 +337,210 @@
                     <small class="text-muted">${o.customer?.email || ''}</small>
                 </td>
                 <td class="fw-bold" style="color:var(--accent-blue)">LKR ${o.totalAmount?.toFixed(2) || '0.00'}</td>
-                <td><span class="badge bg-light text-dark border"><i class="fas ${o.deliveryType === 'Delivery' ? 'fa-truck' : 'fa-store'} me-1"></i>${o.deliveryType || '-'}</span></td>
+                <td><span class="badge bg-light text-dark border"><i class="fas ${(o.deliveryType === 'home' || o.deliveryType === 'Delivery') ? 'fa-truck text-primary' : 'fa-store text-success'} me-1"></i>${(o.deliveryType === 'home' || o.deliveryType === 'Delivery') ? 'Home Delivery' : 'Store Pickup'}</span></td>
                 <td>${formatDate(o.orderDate)}</td>
                 <td>${statusBadge(o.status)}</td>
                 <td>
-                    <select class="status-select" onchange="updateStatus(${o.id}, this.value)">
-                        <option value="">-- Change Status --</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Packed">Packed</option>
-                        <option value="Dispatched">Dispatched</option>
-                        <option value="Delivered">Delivered</option>
-                        <option value="Cancelled">Cancelled</option>
-                    </select>
+                    ${o.status === 'Delivered' 
+                        ? `<span class="badge bg-light text-muted border py-1 px-2" title="Delivered orders are final and cannot be modified"><i class="fas fa-lock me-1 text-success"></i>Delivered (Locked)</span>`
+                        : (o.status === 'Cancelled'
+                            ? `<span class="badge bg-light text-muted border py-1 px-2" title="Cancelled orders cannot be modified"><i class="fas fa-ban me-1 text-danger"></i>Cancelled</span>`
+                            : `<select class="status-select" onchange="updateStatus(${o.id}, this.value)">
+                                <option value="">-- Change Status --</option>
+                                <option value="Pending" ${o.status === 'Pending' ? 'disabled' : ''}>Pending</option>
+                                <option value="Packed" ${o.status === 'Packed' ? 'disabled' : ''}>Packed</option>
+                                <option value="Dispatched" ${o.status === 'Dispatched' ? 'disabled' : ''}>Dispatched</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>`
+                        )
+                    }
                 </td>
                 <td>
-                    <button class="btn btn-sm btn-outline-danger" onclick="deleteOrder(${o.id})">
-                        <i class="fas fa-trash"></i>
-                    </button>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-outline-primary" title="View Order & Customer Details" onclick="viewOrderDetails(${o.id})">
+                            <i class="fas fa-eye me-1"></i>View
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" title="Delete Order" onclick="deleteOrder(${o.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `).join('');
+    }
+
+    function viewOrderDetails(id) {
+        const o = allOrders.find(x => x.id === id);
+        if (!o) return;
+
+        document.getElementById('modalOrderId').innerText = `Order #${o.id} Details & Invoice`;
+        document.getElementById('modalOrderDate').innerText = `Placed on: ${formatDate(o.orderDate)}`;
+        document.getElementById('modalOrderStatusBadge').innerHTML = statusBadge(o.status);
+
+        const cust = o.customer || {};
+        const isDelivery = (o.deliveryType === 'home' || o.deliveryType === 'Delivery');
+        const phone = o.customerPhone || cust.contactNumber || 'Not provided';
+        const address = o.address || cust.address || (isDelivery ? 'Address not provided' : 'Store Pickup (Counter)');
+        const paymentMethod = o.paymentMethod || 'Bank Transfer';
+
+        let receiptButton = '';
+        if (o.receiptFileName) {
+            receiptButton = `
+                <div class="mt-2">
+                    <a href="/uploads/receipts/${o.receiptFileName}" target="_blank" class="btn btn-sm btn-outline-success">
+                        <i class="fas fa-file-invoice me-1"></i>View Bank Receipt Slip
+                    </a>
+                </div>
+            `;
+        }
+
+        const items = o.orderItems || [];
+        let itemsRows = '';
+        if (items.length > 0) {
+            itemsRows = items.map((it, idx) => `
+                <tr>
+                    <td class="text-muted small">${idx + 1}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            ${it.imageUrl 
+                                ? `<img src="${it.imageUrl}" class="rounded-1" style="width:36px;height:36px;object-fit:cover;" onerror="this.style.display='none'">`
+                                : `<div class="rounded-1 bg-light d-flex align-items-center justify-content-center" style="width:36px;height:36px;"><i class="fas fa-shopping-basket text-muted"></i></div>`
+                            }
+                            <div>
+                                <div class="fw-semibold small text-dark">${it.productName}</div>
+                                <span class="badge bg-light text-muted border" style="font-size:0.68rem;">${it.productCategory || 'Item'}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center small">LKR ${it.unitPrice.toFixed(2)}</td>
+                    <td class="text-center small fw-semibold">x${it.quantity}</td>
+                    <td class="text-end small fw-bold">LKR ${it.totalPrice.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        } else if (o.itemsSummary) {
+            itemsRows = `
+                <tr>
+                    <td class="text-muted small">1</td>
+                    <td colspan="3">
+                        <div class="fw-semibold small text-dark">${o.itemsSummary}</div>
+                        <span class="badge bg-light text-muted border" style="font-size:0.68rem;">Package</span>
+                    </td>
+                    <td class="text-end small fw-bold">LKR ${o.totalAmount.toFixed(2)}</td>
+                </tr>
+            `;
+        } else {
+            itemsRows = `
+                <tr>
+                    <td class="text-muted small">1</td>
+                    <td colspan="3">
+                        <div class="fw-semibold small text-dark">Grocery Order Package</div>
+                        <span class="badge bg-light text-muted border" style="font-size:0.68rem;">Order Package</span>
+                    </td>
+                    <td class="text-end small fw-bold">LKR ${o.totalAmount.toFixed(2)}</td>
+                </tr>
+            `;
+        }
+
+        const deliveryFee = isDelivery ? 300.00 : 0.00;
+        let calculatedSubtotal = 0;
+        if (items.length > 0) {
+            calculatedSubtotal = items.reduce((acc, it) => acc + (it.totalPrice || 0), 0);
+        } else {
+            calculatedSubtotal = Math.max(0, o.totalAmount - (isDelivery ? deliveryFee : 0));
+        }
+        const grandTotal = Math.max(o.totalAmount, calculatedSubtotal + deliveryFee);
+
+        const bodyHtml = `
+            <div class="row g-3 mb-4">
+                <!-- Customer Details -->
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
+                            <i class="fas fa-user-circle fs-5"></i> Customer Information
+                        </div>
+                        <div class="small mb-1"><strong>Name:</strong> ${cust.name || 'N/A'}</div>
+                        <div class="small mb-1"><strong>Email:</strong> <a href="mailto:${cust.email}">${cust.email || 'N/A'}</a></div>
+                        <div class="small">
+                            <strong>Contact Phone:</strong> 
+                            <span class="badge bg-primary-subtle text-primary border ms-1 px-2 py-1 fs-7">
+                                <i class="fas fa-phone-alt me-1"></i>${phone}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fulfillment & Payment Details -->
+                <div class="col-md-6">
+                    <div class="p-3 bg-light rounded-3 h-100 border">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
+                            <i class="fas fa-truck fs-5"></i> Delivery & Payment
+                        </div>
+                        <div class="small mb-1">
+                            <strong>Fulfillment:</strong> 
+                            <span class="badge ${isDelivery ? 'bg-primary' : 'bg-success'} ms-1">
+                                <i class="fas ${isDelivery ? 'fa-truck' : 'fa-store'} me-1"></i>${isDelivery ? 'Home Delivery' : 'Store Pickup'}
+                            </span>
+                        </div>
+                        <div class="small mb-1">
+                            <strong>${isDelivery ? 'Delivery Address' : 'Collection'}:</strong> 
+                            <span class="text-dark">${address}</span>
+                        </div>
+                        <div class="small">
+                            <strong>Payment Method:</strong> 
+                            <span class="badge bg-info-subtle text-info border ms-1">
+                                <i class="fas fa-credit-card me-1"></i>${paymentMethod}
+                            </span>
+                        </div>
+                        ${receiptButton}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordered Items Section -->
+            <div class="mb-3">
+                <div class="fw-bold small text-dark mb-2">
+                    <i class="fas fa-shopping-basket text-primary me-1"></i> Ordered Items Breakdown
+                </div>
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th>Item</th>
+                                <th class="text-center">Unit Price</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsRows}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Totals Breakdown -->
+            <div class="d-flex justify-content-end">
+                <div style="min-width: 260px;">
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>Items Subtotal:</span>
+                        <span>LKR ${calculatedSubtotal.toFixed(2)}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small text-muted mb-1">
+                        <span>${isDelivery ? 'Home Delivery Fee:' : 'Store Pickup:'}</span>
+                        <span>${isDelivery ? 'LKR ' + deliveryFee.toFixed(2) : 'FREE'}</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-6 text-primary pt-2 border-top">
+                        <span>Grand Total:</span>
+                        <span>LKR ${grandTotal.toFixed(2)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('modalOrderBody').innerHTML = bodyHtml;
+        new bootstrap.Modal(document.getElementById('orderDetailsModal')).show();
     }
 
     function filterOrders(status, btn) {
@@ -362,17 +573,39 @@
 
     async function updateStatus(id, newStatus) {
         if (!newStatus) return;
+        if (newStatus === 'Cancelled') {
+            if (!confirm(`Are you sure you want to cancel Order #${id}?\n\nThe ordered products will be automatically returned to the inventory stock.`)) {
+                loadOrders();
+                return;
+            }
+        }
+        if (newStatus === 'Delivered') {
+            if (!confirm(`Mark Order #${id} as Delivered?\n\nOnce marked as Delivered, this order is finalized and cannot be changed back.`)) {
+                loadOrders();
+                return;
+            }
+        }
         try {
             const res = await fetch(`${API}/api/orders/${id}/status`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: newStatus })
             });
-            if (!res.ok) throw new Error('Update failed');
-            showToast(`Order #${id} updated to ${newStatus}`, 'bg-success');
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(errText || 'Update failed');
+            }
+            if (newStatus === 'Cancelled') {
+                showToast(`Order #${id} cancelled & products added back to inventory!`, 'bg-warning text-dark');
+            } else if (newStatus === 'Delivered') {
+                showToast(`Order #${id} marked as Delivered (Locked)`, 'bg-success');
+            } else {
+                showToast(`Order #${id} updated to ${newStatus}`, 'bg-success');
+            }
             loadOrders();
         } catch (e) {
-            showToast('Failed to update order status', 'bg-danger');
+            showToast(e.message || 'Failed to update order status', 'bg-danger');
+            loadOrders();
         }
     }
 
