@@ -266,7 +266,16 @@ function applyFilters() {
     // Exclude products that already have an active promotion in Hot Deals
     let filtered = allProducts.filter(p => !promoProductIds.has(Number(p.id)));
     if (activeCategory !== 'All') {
-        filtered = filtered.filter(p => (p.category || '').toLowerCase() === activeCategory.toLowerCase());
+        const target = activeCategory.toLowerCase();
+        filtered = filtered.filter(p => {
+            const cat = (p.category || '').toLowerCase();
+            if (cat === target) return true;
+            if (target === 'dairy' && (cat.includes('dairy') || cat.includes('egg'))) return true;
+            if (target === 'fruits & veg' && (cat.includes('fruit') || cat.includes('veg') || cat.includes('produce'))) return true;
+            if (target === 'meat' && (cat.includes('meat') || cat.includes('seafood'))) return true;
+            if (target === 'other' && (cat === 'other' || cat === 'pantry')) return true;
+            return false;
+        });
     }
     if (q) { filtered = filtered.filter(p => p.name.toLowerCase().includes(q)); }
     renderProducts(filtered);

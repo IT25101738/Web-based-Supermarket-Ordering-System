@@ -3,13 +3,6 @@ package com.supermarket.supermarket_ordering_system.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-/**
- * InventoryLog represents an immutable audit log entry for every stock modification (UC-02).
- * Concepts Demonstrated:
- * - Basic OOP: Encapsulation (private fields, getters/setters).
- * - Constructors: Default and parameterized constructors.
- * - Framework Mapping: @Entity, @Table, @Column.
- */
 @Entity
 @Table(name = "inventory_logs")
 public class InventoryLog {
@@ -28,7 +21,7 @@ public class InventoryLog {
     private String staffUsername;
 
     @Column(name = "action_type")
-    private String actionType; // "RESTOCK", "DAMAGED_GOODS", "EXPIRED", "RETURNED", "NEW_BATCH", "OBSOLETE"
+    private String actionType; // "RESTOCK", "DAMAGED_GOODS", "EXPIRED", "NEW_BATCH", "OBSOLETE"
 
     @Column(name = "quantity_change")
     private int quantityChange;

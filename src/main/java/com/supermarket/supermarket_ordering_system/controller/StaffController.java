@@ -9,9 +9,6 @@ import java.util.Optional;
 
 /**
  * StaffController manages staff authentication and RBAC routing verification.
- * Concepts Demonstrated:
- * - Basic OOP: Encapsulation, Constructor Injection, Object Comparison.
- * - Procedural Basics: Nested if statements, equals() string comparison.
  * - HTTP Semantics: 200 OK vs 401 Unauthorized status codes.
  */
 // @RestController: Spring REST Controller that returns JSON responses
@@ -24,9 +21,7 @@ public class StaffController {
 
     private final StaffRepository staffRepository;
 
-    /**
-     * Parameterized Constructor for dependency injection.
-     */
+    //Parameterized Constructor for dependency injection.
     public StaffController(StaffRepository staffRepository) {
         this.staffRepository = staffRepository;
     }

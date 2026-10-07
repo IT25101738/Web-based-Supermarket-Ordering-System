@@ -2,13 +2,6 @@ package com.supermarket.supermarket_ordering_system.model;
 
 import jakarta.persistence.*;
 
-/**
- * Staff represents a store employee, manager, or system administrator.
- * Concepts Demonstrated:
- * - Basic OOP: Encapsulation (private fields, public getters and setters).
- * - Constructors: Default and parameterized constructors.
- * - Framework Mapping: @Entity and @Table for ORM mapping.
- */
 // @Entity: Marks this class as a persistent database entity
 @Entity
 // @Table: Name of table in MS SQL Server

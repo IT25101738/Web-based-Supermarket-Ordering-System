@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+// Fetches all inventory logs from the database, sorted from newest to oldest.
 @Repository
 public interface InventoryLogRepository extends JpaRepository<InventoryLog, Long> {
     List<InventoryLog> findAllByOrderByCreatedAtDesc();

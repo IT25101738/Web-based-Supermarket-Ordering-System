@@ -1,45 +1,62 @@
 package com.supermarket.supermarket_ordering_system.service;
 
+import com.supermarket.supermarket_ordering_system.model.CartItem;
 import com.supermarket.supermarket_ordering_system.model.InventoryLog;
 import com.supermarket.supermarket_ordering_system.model.ProductInventory;
+import com.supermarket.supermarket_ordering_system.repository.CartItemRepository;
 import com.supermarket.supermarket_ordering_system.repository.InventoryLogRepository;
 import com.supermarket.supermarket_ordering_system.repository.ProductInventoryRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-/**
- * InventoryService encapsulates the core business logic for UC-02 Inventory Management.
- * Concepts Demonstrated:
- * - OOP: Service Layer Abstraction, Encapsulation, Constructor Injection (Aggregation).
- * - Exception Handling: Explicit throw new IllegalArgumentException(), IllegalStateException(), RuntimeException().
- * - Procedural Basics: if/else validation checks, arithmetic calculations.
- * - Collections: List<ProductInventory> and List<InventoryLog>.
- */
+
 // @Service: Spring annotation designating this class as a business service component
 @Service
 public class InventoryService {
 
     private final ProductInventoryRepository productRepository;
     private final InventoryLogRepository logRepository;
+    private final CartItemRepository cartItemRepository;
 
     /**
      * Parameterized Constructor.
      * Injects the required data repositories.
      */
-    public InventoryService(ProductInventoryRepository productRepository, InventoryLogRepository logRepository) {
+    public InventoryService(ProductInventoryRepository productRepository,
+                            InventoryLogRepository logRepository,
+                            CartItemRepository cartItemRepository) {
         this.productRepository = productRepository;
         this.logRepository = logRepository;
+        this.cartItemRepository = cartItemRepository;
     }
 
     /**
      * [READ OPERATION]
-     * Retrieves all active inventory items.
+     * Retrieves all active inventory items and synchronizes current cart reservations.
      */
     public List<ProductInventory> getAllActiveInventory() {
-        return productRepository.findByStatus("ACTIVE");
+        List<ProductInventory> products = productRepository.findByStatus("ACTIVE");
+        List<CartItem> allCartItems = cartItemRepository.findAll();
+        Map<Long, Integer> reservedMap = new HashMap<>();
+        for (CartItem ci : allCartItems) {
+            if (ci.getProduct() != null && ci.getProduct().getId() != null) {
+                Long pid = ci.getProduct().getId();
+                reservedMap.put(pid, reservedMap.getOrDefault(pid, 0) + ci.getQuantity());
+            }
+        }
+        for (ProductInventory p : products) {
+            int currentReserved = reservedMap.getOrDefault(p.getId(), 0);
+            if (p.getReservedQty() != currentReserved) {
+                p.setReservedQty(currentReserved);
+                productRepository.save(p);
+            }
+        }
+        return products;
     }
 
     /**
@@ -71,11 +88,13 @@ public class InventoryService {
 
     /**
      * [UPDATE OPERATION]
-     * Adjusts the stock quantity of a product based on specific staff actions (RESTOCK, DAMAGED_GOODS, EXPIRED, RETURNED).
+     * Adjusts the stock quantity of a product based on specific staff actions (RESTOCK, DAMAGED_GOODS, EXPIRED).
      * Demonstrates procedural validation and explicit exception handling without lambdas.
      */
     public ProductInventory updateStock(Long id, int inputAmount, String reason, String staffUser, String actionType) {
-        // Validation 1: Negative or Zero quantity rejection
+
+
+        // Validation 1: Negative or Zero quantity rejection........................................................
         if (inputAmount <= 0) {
             throw new IllegalArgumentException("Quantity must be a positive number.");
         }
@@ -97,9 +116,18 @@ public class InventoryService {
             throw new IllegalArgumentException("Invalid action type.");
         }
 
-        // Validation 2: Reserved Stock Conflict Validation
+        // Validation 2: Reserved Stock Conflict Validation...................................
         if (amountChange < 0) {
             int deduction = Math.abs(amountChange);
+            int activeReserved = 0;
+            List<CartItem> allCartItems = cartItemRepository.findAll();
+            for (CartItem ci : allCartItems) {
+                if (ci.getProduct() != null && id.equals(ci.getProduct().getId())) {
+                    activeReserved += ci.getQuantity();
+                }
+            }
+            item.setReservedQty(activeReserved);
+
             if ((item.getStockQty() - deduction) < item.getReservedQty()) {
                 throw new IllegalStateException("Reserved Stock Conflict: Cannot reduce stock below currently reserved cart quantity (" + item.getReservedQty() + ").");
             }

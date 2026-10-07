@@ -14,14 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * InventoryController manages inventory catalog endpoints and stock level adjustments.
- * Concepts Demonstrated:
- * - OOP: Layered architecture (Controller delegates to Service), Encapsulation.
- * - Procedural Basics: try-catch blocks, type parsing (Integer.parseInt).
- * - Collections: List<ProductInventory>, HashMap<String, String>.
- * - File I/O: java.nio.file.Path and MultipartFile handling.
- */
 // @RestController: Designates this class as a Spring REST controller returning JSON responses
 @RestController
 // @RequestMapping: Base route for all inventory API requests
@@ -32,9 +24,7 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
-    /**
-     * Parameterized Constructor for dependency injection.
-     */
+    //Parameterized Constructor for dependency injection.
     public InventoryController(InventoryService inventoryService) {
         this.inventoryService = inventoryService;
     }

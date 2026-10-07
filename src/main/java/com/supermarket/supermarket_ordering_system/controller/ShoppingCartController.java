@@ -113,6 +113,7 @@ public class ShoppingCartController {
             CartItem newItem = new CartItem(customer, product, quantity);
             cartItemRepository.save(newItem);
         }
+        syncReservedQty(product);
 
         return ResponseEntity.ok("Item added to cart");
     }
@@ -147,6 +148,7 @@ public class ShoppingCartController {
             return ResponseEntity.badRequest().body("Item not found");
         }
         CartItem item = optionalItem.get();
+        ProductInventory product = item.getProduct();
 
         if (quantity <= 0) {
             cartItemRepository.delete(item);
@@ -157,6 +159,7 @@ public class ShoppingCartController {
             item.setQuantity(quantity);
             cartItemRepository.save(item);
         }
+        syncReservedQty(product);
         return ResponseEntity.ok("Quantity updated");
     }
 
@@ -167,8 +170,27 @@ public class ShoppingCartController {
      */
     @DeleteMapping("/remove/{itemId}")
     public ResponseEntity<?> removeItem(@PathVariable Long itemId) {
-        cartItemRepository.deleteById(itemId);
+        Optional<CartItem> optionalItem = cartItemRepository.findById(itemId);
+        if (optionalItem.isPresent()) {
+            CartItem item = optionalItem.get();
+            ProductInventory product = item.getProduct();
+            cartItemRepository.delete(item);
+            syncReservedQty(product);
+        }
         return ResponseEntity.ok("Item removed");
+    }
+
+    private void syncReservedQty(ProductInventory product) {
+        if (product == null || product.getId() == null) return;
+        List<CartItem> allItems = cartItemRepository.findAll();
+        int totalReserved = 0;
+        for (CartItem ci : allItems) {
+            if (ci.getProduct() != null && product.getId().equals(ci.getProduct().getId())) {
+                totalReserved += ci.getQuantity();
+            }
+        }
+        product.setReservedQty(totalReserved);
+        productInventoryRepository.save(product);
     }
 
     /**
@@ -214,8 +236,9 @@ public class ShoppingCartController {
             }
             double effectivePrice = discountPriceMap.getOrDefault(product.getId(), product.getPrice());
             totalAmount = totalAmount + (effectivePrice * item.getQuantity());
-            // Deduct stock quantity
+            // Deduct stock quantity and release reserved quantity
             product.setStockQty(product.getStockQty() - item.getQuantity());
+            product.setReservedQty(Math.max(0, product.getReservedQty() - item.getQuantity()));
             productInventoryRepository.save(product);
         }
 
