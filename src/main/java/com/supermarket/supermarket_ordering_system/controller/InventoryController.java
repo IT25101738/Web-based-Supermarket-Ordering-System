@@ -138,8 +138,8 @@ public class InventoryController {
             }
 
             // Clean original filename to ensure filesystem safety
-            String safeOriginalName = image.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_");
-            String filename = System.currentTimeMillis() + "_" + safeOriginalName;
+            String safeOriginalName = image.getOriginalFilename().replaceAll("[^a-zA-Z0-9._-]", "_"); //replace any spaces or special characters with an underscore
+            String filename = System.currentTimeMillis() + "_" + safeOriginalName; //Adds the current server time (in milliseconds) to the beginning of the filename
             Path destination = uploadDir.resolve(filename);
 
             // Save the uploaded bytes to the local file
